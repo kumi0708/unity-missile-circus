@@ -1,0 +1,29 @@
+{
+ "dir": "Reports/Captures/sizes",
+ "width": 1920,
+ "height": 1080,
+ "warm": 30,
+ "json": false,
+ "shots": [
+  {"file": "720_film.png", "time": 45.4, "ui": "film", "language": "ja", "width": 1280, "height": 720},
+  {"file": "720_explore.png", "time": 66, "ui": "explore", "camera": "orbit", "craft": 0, "language": "en", "width": 1280, "height": 720},
+  {"file": "720_studio.png", "time": 101, "ui": "studio", "paths": true, "language": "ja", "width": 1280, "height": 720},
+  {"file": "720_about.png", "time": 88, "ui": "film", "panel": "about", "tab": 2, "language": "en", "width": 1280, "height": 720},
+  {"file": "720_beauty.jpg", "time": 77, "width": 1280, "height": 720},
+  {"file": "1440_film.png", "time": 45.4, "ui": "film", "language": "ja", "width": 2560, "height": 1440},
+  {"file": "1440_explore.png", "time": 66, "ui": "explore", "camera": "orbit", "craft": 0, "language": "en", "width": 2560, "height": 1440},
+  {"file": "1440_studio.png", "time": 101, "ui": "studio", "paths": true, "language": "ja", "width": 2560, "height": 1440},
+  {"file": "1440_about.png", "time": 88, "ui": "film", "panel": "about", "tab": 2, "language": "en", "width": 2560, "height": 1440},
+  {"file": "1440_beauty.jpg", "time": 77, "width": 2560, "height": 1440},
+  {"file": "2160_film.png", "time": 45.4, "ui": "film", "language": "ja", "width": 3840, "height": 2160},
+  {"file": "2160_explore.png", "time": 66, "ui": "explore", "camera": "orbit", "craft": 0, "language": "en", "width": 3840, "height": 2160},
+  {"file": "2160_studio.png", "time": 101, "ui": "studio", "paths": true, "language": "ja", "width": 3840, "height": 2160},
+  {"file": "2160_about.png", "time": 88, "ui": "film", "panel": "about", "tab": 2, "language": "en", "width": 3840, "height": 2160},
+  {"file": "2160_beauty.jpg", "time": 77, "width": 3840, "height": 2160},
+  {"file": "uw_film.png", "time": 45.4, "ui": "film", "language": "ja", "width": 3440, "height": 1440},
+  {"file": "uw_explore.png", "time": 66, "ui": "explore", "camera": "orbit", "craft": 0, "language": "en", "width": 3440, "height": 1440},
+  {"file": "uw_studio.png", "time": 101, "ui": "studio", "paths": true, "language": "ja", "width": 3440, "height": 1440},
+  {"file": "uw_about.png", "time": 88, "ui": "film", "panel": "about", "tab": 2, "language": "en", "width": 3440, "height": 1440},
+  {"file": "uw_beauty.jpg", "time": 77, "width": 3440, "height": 1440}
+ ]
+}

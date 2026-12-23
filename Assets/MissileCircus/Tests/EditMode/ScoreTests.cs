@@ -26,6 +26,13 @@ namespace MissileCircus.Tests
         [Test] public void PathsHaveNoSharpCorners() { var f = Continuity.Paths(S, 80); Assert.IsEmpty(f, string.Join("\n", f.Take(8))); }
         [Test] public void CamerasTurnSmoothlyAndStayOutOfCrafts() { var f = Continuity.Cameras(S, 900).Where(x => x.what != "deg/s jump").ToList(); Assert.IsEmpty(f, string.Join("\n", f.Take(8))); }
         [Test] public void ShotsCoverTheFilm() { var l = new ShotList(S).shots; Assert.AreEqual(0, l[0].t0, 1e-4f); for (int i = 1; i < l.Count; i++) Assert.AreEqual(l[i - 1].t1, l[i].t0, 1e-3f, l[i].name); Assert.GreaterOrEqual(l[^1].t1, 180); }
+        /// The light may jump only on a cut, and must then be the final one at once (one frame of an in-between sun was visible at 11 s).
+        [Test] public void LightJumpsOnlyOnCuts()
+        {
+            Vector3 Sun(float t) => Look.SunDirection(Look.At(t)); var list = new ShotList(S);
+            foreach (var k in Look.Keys) if (k.cut) Assert.IsTrue(list.shots.Any(x => x.t0 == k.time), $"key at {k.time} is not on a cut");
+            for (float t = 0; t < 179.9f; t += 1 / 240f) if (list.IndexAt(t) == list.IndexAt(t + 1 / 240f)) { Assert.Less(Vector3.Angle(Sun(t), Sun(t + 1 / 240f)), .5f, $"sun at {t}"); Assert.Less(Mathf.Abs(Look.At(t).ev - Look.At(t + 1 / 240f).ev), .05f, $"exposure at {t}"); }
+        }
         [Test] public void PosesDoNotDependOnHistory() { foreach (var c in S.crafts) { var a = c.Pose(74.5f); for (float t = 0; t < 180; t += 7.3f) c.Pose(t); var b = c.Pose(74.5f); Assert.AreEqual(a.position, b.position); Assert.AreEqual(a.rotation, b.rotation); } }
     }
 }

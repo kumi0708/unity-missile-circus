@@ -1,0 +1,31 @@
+{
+ "dir": "Reports/Captures/rounds",
+ "width": 1280,
+ "height": 720,
+ "warm": 40,
+ "json": true,
+ "shots": [
+  {"file": "r_3.png", "time": 3},
+  {"file": "r_8.png", "time": 8},
+  {"file": "r_17_5.png", "time": 17.5},
+  {"file": "r_22_4.png", "time": 22.4},
+  {"file": "r_42_5.png", "time": 42.5},
+  {"file": "r_46.png", "time": 46},
+  {"file": "r_49.png", "time": 49},
+  {"file": "r_52.png", "time": 52},
+  {"file": "r_59_4.png", "time": 59.4},
+  {"file": "r_62.png", "time": 62},
+  {"file": "r_66.png", "time": 66},
+  {"file": "r_70.png", "time": 70},
+  {"file": "r_97_5.png", "time": 97.5},
+  {"file": "r_101.png", "time": 101},
+  {"file": "r_106.png", "time": 106},
+  {"file": "r_121.png", "time": 121},
+  {"file": "r_143.png", "time": 143},
+  {"file": "r_151.png", "time": 151},
+  {"file": "r_157_5.png", "time": 157.5},
+  {"file": "r_161.png", "time": 161},
+  {"file": "r_165.png", "time": 165},
+  {"file": "r_169.png", "time": 169}
+ ]
+}

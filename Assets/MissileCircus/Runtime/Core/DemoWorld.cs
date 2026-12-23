@@ -47,7 +47,9 @@ namespace MissileCircus
 
         public void Cut() { reset = true; }
         /// Places the camera on the authored shot of the current time. Returns true on a cut.
-        public bool Direct() { var c = shots.Evaluate((float)time, shake, out int i); camera.transform.SetPositionAndRotation(c.pos, c.rot); camera.fieldOfView = c.fov; bool cut = i != shotIndex; shotIndex = i; if (cut) Cut(); return cut; }
+        public bool Direct() { var c = shots.Evaluate((float)time, shake, out int i); camera.transform.SetPositionAndRotation(c.pos, c.rot); camera.fieldOfView = c.fov; bool cut = i != shotIndex; Shot(i, true); return cut; }
+        /// The director is on shot i. A hard cut forgets everything that was accumulated for the previous view: anti-aliasing, clouds, motion.
+        public void Shot(int i, bool hard) { if (i == shotIndex) return; shotIndex = i; if (hard) Cut(); } public int Resets { get; private set; }
 
         public void Evaluate(double t)
         {
@@ -58,7 +60,7 @@ namespace MissileCircus
         /// Call once per rendered frame after the camera has been placed.
         public void BeforeRender(int width, int height)
         {
-            frame++; var cam = camera.transform.position; if (reset) prevWorld = world; float fovScale = Mathf.Tan(camera.fieldOfView * .5f * Mathf.Deg2Rad) / .4663f;
+            frame++; var cam = camera.transform.position; if (reset) { prevWorld = world; post.blur.active = false; Resets++; /* the crafts still remember where they were for the previous view */ } float fovScale = Mathf.Tan(camera.fieldOfView * .5f * Mathf.Deg2Rad) / .4663f;
             glow.Begin(); crafts.Evaluate(world, prevWorld, cam, fovScale, glow, score.data, 1); forms.Evaluate((float)time, world); if (!showForms) forms.Hide(); int nl = PickLights(cam);
             if (reset) { sky.ResetHistory(); HDCamera.GetOrCreate(camera).Reset(); }
             Vector3 trans = Look.SunTransmittance(Look.AtmosphereKm(cam.y), sunDir.y); float E = 10 * look.sunPower; var col = trans * E; float m = Mathf.Max(col.x, Mathf.Max(col.y, col.z), 1e-5f);

@@ -54,7 +54,7 @@ function Invoke-Editor([string]$Method, [string]$Project, [string]$Unity, [strin
         if (-not $text.StartsWith('OK')) { throw "$Method failed: $text" }
         return
     }
-    $a = @('-batchmode', '-projectPath', $Project, '-buildTarget', 'Win64', '-force-d3d12', '-executeMethod', $Method, '-mcArg', $Argument, '-logFile', $Log) + $Extra + @('-quit')
+    $a = @('-batchmode', '-projectPath', $Project, '-buildTarget', 'Win64', '-force-d3d12', '-executeMethod', $Method, '-logFile', $Log) + $(if ($Argument) { @('-mcArg', $Argument) } else { @() }) + $Extra + @('-quit')
     $code = Invoke-Process $Unity $a $TimeoutSec $Project
     if ($code -ne 0) { if (Test-Path $Log) { Select-String -Path $Log -Pattern 'error CS|Exception|\[Build\]|\[Validation\]|Aborting' | Select-Object -Last 15 | ForEach-Object { Write-Host $_.Line } }; throw "$Method ended with code $code, see $Log" }
 }

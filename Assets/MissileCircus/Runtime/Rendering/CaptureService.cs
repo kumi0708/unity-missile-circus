@@ -2,6 +2,8 @@ using System;
 using System.Collections;
 using System.Globalization;
 using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Experimental.Rendering;
 using UnityEngine.Rendering;
@@ -31,6 +33,30 @@ namespace MissileCircus
             if (error == null) { yield return EndOfFrame(); var req = AsyncGPUReadback.Request(src, 0, TextureFormat.RGBA32); while (!req.done) yield return null; if (req.hasError) error = "readback"; else { try { var data = req.GetData<byte>(); if (LooksBroken(data, width, height, out string why)) error = why; for (int i = 3; i < data.Length; i += 4) data[i] = 255; bool jpg = full.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase); using var enc = jpg ? ImageConversion.EncodeNativeArrayToJPG(data, GraphicsFormat.R8G8B8A8_SRGB, (uint)width, (uint)height, 0, 92) : ImageConversion.EncodeNativeArrayToPNG(data, GraphicsFormat.R8G8B8A8_SRGB, (uint)width, (uint)height); Directory.CreateDirectory(Path.GetDirectoryName(full)); using (var f = File.Create(full)) f.Write(enc.AsSpan()); if (new FileInfo(full).Length != enc.Length) error = "write"; else if (writeJson) File.WriteAllText(Path.ChangeExtension(full, ".json"), Metadata(width, height, warm)); } catch (Exception e) { error = e.GetType().Name + ": " + e.Message; } } }
             if (ui) app.ui.SetTarget(null); app.ui?.SetCapturing(false); cam.targetTexture = null; beauty.Release(); UnityEngine.Object.Destroy(beauty); final.Release(); UnityEngine.Object.Destroy(final); Override = default; Busy = false; app.world.Cut(); app.meter.ResetWindow(); done?.Invoke(error, full);
         }
+
+        public bool Recording { get; private set; } public double FilmTime { get; private set; } public float FilmStep { get; private set; }
+
+        /// The film as numbered stills and a WAV file. The show clock is stepped by the frame number instead of real time, so no frame is ever dropped, however long it takes to draw.
+        public IEnumerator Sequence(string dir, int w, int h, int fps, double start, double seconds, int settle, Action<string> done)
+        {
+            Directory.CreateDirectory(dir); var rt = new RenderTexture(w, h, 0, GraphicsFormat.R8G8B8A8_SRGB) { name = "MC Film", hideFlags = HideFlags.HideAndDontSave }; rt.Create(); var cam = app.world.camera; cam.targetTexture = rt; Override = new Vector2Int(w, h); app.ui.SetCapturing(true); app.clock.Jump(start); app.clock.Play(); FilmTime = start; FilmStep = 1f / fps; Recording = true; app.world.post.FilmBlur = true;
+            int count = (int)Math.Round(Math.Min(seconds, DemoClock.Duration - start) * fps), pending = 0, failed = 0, shot = -1; string error = null; var clock = System.Diagnostics.Stopwatch.StartNew();
+            for (int i = 0; i < count && failed == 0; i++)
+            {
+                FilmTime = start + i / (double)fps; yield return EndOfFrame(); if (app.world.shotIndex != shot) { shot = app.world.shotIndex; for (int k = 0; k < settle; k++) yield return EndOfFrame(); } // after a cut the temporal filters settle before the first frame is kept
+                while (Volatile.Read(ref pending) > 7) yield return EndOfFrame(); string file = Path.Combine(dir, $"f{i:00000}.jpg"); Interlocked.Increment(ref pending);
+                AsyncGPUReadback.Request(rt, 0, TextureFormat.RGBA32, r =>
+                {
+                    if (r.hasError) { Interlocked.Increment(ref failed); Interlocked.Decrement(ref pending); return; } var px = r.GetData<byte>().ToArray();
+                    Task.Run(() => { try { File.WriteAllBytes(file, ImageConversion.EncodeArrayToJPG(px, GraphicsFormat.R8G8B8A8_SRGB, (uint)w, (uint)h, 0, 92)); } catch (Exception) { Interlocked.Increment(ref failed); } finally { Interlocked.Decrement(ref pending); } });
+                });
+                if (i % (fps * 10) == 0) Debug.Log($"[Sequence] {FilmTime:F0} s of film after {clock.Elapsed.TotalSeconds:F0} s");
+            }
+            while (Volatile.Read(ref pending) > 0) yield return null; Recording = false; app.world.post.FilmBlur = false; cam.targetTexture = null; rt.Release(); UnityEngine.Object.Destroy(rt); Override = default; app.ui.SetCapturing(false); app.clock.Pause(); if (failed > 0) error = failed + " frames failed";
+            if (error == null) { app.audioDirector.Complete(); while (!app.audioDirector.Ready) yield return null; WriteWav(Path.Combine(dir, "film.wav"), app.audioDirector.FilmMix((float)start, count / (float)fps)); File.WriteAllText(Path.Combine(dir, "film.json"), $"{{ \"frames\": {count}, \"fps\": {fps}, \"width\": {w}, \"height\": {h}, \"commit\": \"{app.report.build.commit}\", \"quality\": \"{app.quality.level}\", \"style\": \"{app.world.style}\" }}\n"); }
+            done?.Invoke(error);
+        }
+        static void WriteWav(string path, short[] s) { using var f = new BinaryWriter(File.Create(path)); int n = s.Length * 2, rate = AudioDirector.Rate; f.Write(0x46464952); f.Write(36 + n); f.Write(0x45564157); f.Write(0x20746d66); f.Write(16); f.Write((short)1); f.Write((short)2); f.Write(rate); f.Write(rate * 4); f.Write((short)4); f.Write((short)16); f.Write(0x61746164); f.Write(n); var b = new byte[n]; Buffer.BlockCopy(s, 0, b, 0, n); f.Write(b); }
 
         /// Catches the failures a file size cannot show: an all black frame (outside the epilogue), the magenta of a missing shader, or NaN blocks.
         bool LooksBroken(Unity.Collections.NativeArray<byte> d, int w, int h, out string why) { long sum = 0; int mag = 0, n = 0; for (int i = 0; i + 3 < d.Length; i += 4 * 97) { int r = d[i], g = d[i + 1], b = d[i + 2]; sum += r + g + b; if (r > 245 && g < 12 && b > 245) mag++; n++; } why = sum == 0 ? "black image" : mag > n / 50 ? "magenta image" : null; return why != null; }

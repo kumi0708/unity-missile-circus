@@ -70,7 +70,7 @@ namespace MissileCircus
             float smooth = settings.smoothing <= .01f ? 1 : 1 - Mathf.Exp(-dt * 22 / settings.smoothing); lookVel = Vector2.Lerp(lookVel, input.look, smooth); var look = lookVel; if (look.sqrMagnitude < 1e-6f) look = default; Vector3 p; Quaternion r; float f;
             switch (mode)
             {
-                case CameraMode.Director: { var c = world.shots.Evaluate((float)world.time, world.shake, out _); p = c.pos; r = c.rot; f = c.fov; break; }
+                case CameraMode.Director: { var c = world.shots.Evaluate((float)world.time, world.shake, out int shot); world.Shot(shot, blend >= 1); p = c.pos; r = c.rot; f = c.fov; break; }
                 case CameraMode.Free:
                 {
                     yaw += look.x; pitch = Mathf.Clamp(pitch - look.y, -89.5f, 89.5f); roll += input.roll * dt * 45; if (settings.horizonLock && !Photo && input.look != default) roll = Mathf.Lerp(roll, 0, 1 - Mathf.Exp(-dt * 2.4f)); freeFov = Mathf.Clamp(freeFov + input.fov, 8, 110);

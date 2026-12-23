@@ -87,7 +87,7 @@ namespace MissileCircus.Editor
                     int d = name.LastIndexOf('.');
                     var t = typeof(DevServer).Assembly.GetType("MissileCircus.Editor." + name.Substring(0, d), true);
                     var m = t.GetMethod(name.Substring(d + 1));
-                    try { return (m.GetParameters().Length == 0 ? m.Invoke(null, null) : m.Invoke(null, new object[] { arg }))?.ToString() ?? "done"; }
+                    try { Build.Resident = arg; return (m.GetParameters().Length == 0 ? m.Invoke(null, null) : m.Invoke(null, new object[] { arg }))?.ToString() ?? "done"; }
                     catch (System.Reflection.TargetInvocationException e) { throw e.InnerException; }
                 }
             }

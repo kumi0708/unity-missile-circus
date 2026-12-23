@@ -1,0 +1,100 @@
+[
+  {"out": "Docs/Images/01_main.jpg", "cols": 1, "w": 1920, "h": 1080, "q": 90, "cells": [
+    {"f": "Reports/Captures/docs/main_077.png", "label": ""} ]},
+  {"out": "Docs/Images/02_wide.jpg", "cols": 1, "w": 1920, "h": 1080, "q": 88, "cells": [
+    {"f": "Reports/Captures/docs/wide_016.png", "label": ""} ]},
+  {"out": "Docs/Images/03_chapters.jpg", "cols": 4, "w": 480, "h": 270, "font": 17, "cells": [
+    {"f": "Reports/Captures/docs/ch_008.png", "label": "1  PRELUDE  8.0 s"},
+    {"f": "Reports/Captures/docs/ch_045.png", "label": "2  SWARM  45.4 s"},
+    {"f": "Reports/Captures/docs/ch_066.png", "label": "3  BREAKTHROUGH  66.0 s"},
+    {"f": "Reports/Captures/docs/ch_101.png", "label": "4  COUNTERPOINT  101.0 s"},
+    {"f": "Reports/Captures/docs/ch_122.png", "label": "5  ASCENSION  122.0 s"},
+    {"f": "Reports/Captures/docs/ch_143.png", "label": "5  ASCENSION  143.0 s"},
+    {"f": "Reports/Captures/docs/ch_161.png", "label": "6  INFINITY  161.0 s"},
+    {"f": "Reports/Captures/docs/ch_178.png", "label": "7  EPILOGUE  178.0 s"} ]},
+  {"out": "Docs/Images/20_styles.jpg", "cols": 3, "w": 640, "h": 360, "cells": [
+    {"f": "Reports/Captures/docs/ch_066.png", "label": "CINEMATIC  66.0 s"},
+    {"f": "Reports/Captures/docs/main_077.png", "label": "CINEMATIC  77.0 s"},
+    {"f": "Reports/Captures/docs/ch_101.png", "label": "CINEMATIC  101.0 s"},
+    {"f": "Reports/Captures/docs/cel_066.png", "label": "CEL  66.0 s"},
+    {"f": "Reports/Captures/docs/cel_077.png", "label": "CEL  77.0 s"},
+    {"f": "Reports/Captures/docs/cel_101.png", "label": "CEL  101.0 s"} ]},
+  {"out": "Docs/Images/30_craft_build.jpg", "cols": 4, "w": 480, "h": 270, "font": 17, "cells": [
+    {"f": "Reports/Captures/docs/build_section.png", "label": "1  SECTION", "crop": [0.08, 0.12, 0.92, 0.72]},
+    {"f": "Reports/Captures/docs/build_wire.png", "label": "2  WIREFRAME", "crop": [0.08, 0.12, 0.92, 0.72]},
+    {"f": "Reports/Captures/docs/build_normals.png", "label": "3  NORMAL", "crop": [0.08, 0.12, 0.92, 0.72]},
+    {"f": "Reports/Captures/docs/build_uv.png", "label": "4  UV", "crop": [0.08, 0.12, 0.92, 0.72]},
+    {"f": "Reports/Captures/docs/build_parts.png", "label": "5  PARTS", "crop": [0.08, 0.12, 0.92, 0.72]},
+    {"f": "Reports/Captures/docs/build_panels.png", "label": "6  PANELS", "crop": [0.08, 0.12, 0.92, 0.72]},
+    {"f": "Reports/Captures/docs/build_lod.png", "label": "7  LOD", "crop": [0.08, 0.12, 0.92, 0.72]},
+    {"f": "Reports/Captures/docs/build_final.png", "label": "8  FINAL", "crop": [0.08, 0.12, 0.92, 0.72]} ]},
+  {"out": "Docs/Images/31_crafts.jpg", "cols": 3, "w": 640, "h": 360, "cells": [
+    {"f": "Reports/Captures/docs/craft_hero.png", "label": "KESTREL ZERO"},
+    {"f": "Reports/Captures/docs/craft_rival.png", "label": "VESPER"},
+    {"f": "Reports/Captures/docs/craft_escort.png", "label": "SWIFT"},
+    {"f": "Reports/Captures/docs/craft_heavy.png", "label": "LEVIATHAN"},
+    {"f": "Reports/Captures/docs/craft_drone.png", "label": "MOTE"},
+    {"f": "Reports/Captures/docs/craft_rear.png", "label": "KESTREL ZERO (rear)"} ]},
+  {"out": "Docs/Images/32_craft_close.jpg", "cols": 3, "w": 640, "h": 400, "cells": [
+    {"f": "Reports/Captures/docs/close_nose.png", "label": ""},
+    {"f": "Reports/Captures/docs/close_wing.png", "label": ""},
+    {"f": "Reports/Captures/docs/close_engine.png", "label": ""} ]},
+  {"out": "Docs/Images/40_paths.jpg", "cols": 3, "w": 640, "h": 360, "cells": [
+    {"f": "Reports/Captures/docs/paths_045.png", "label": "45.4 s"},
+    {"f": "Reports/Captures/docs/paths_101.png", "label": "101.0 s"},
+    {"f": "Reports/Captures/docs/paths_122.png", "label": "122.0 s"} ]},
+  {"out": "Docs/Images/41_time_control.jpg", "cols": 3, "w": 640, "h": 360, "font": 17, "cells": [
+    {"f": "Reports/Captures/docs/time_a.png", "label": "A  played to 101.0 s, paused"},
+    {"f": "Reports/Captures/docs/time_b.png", "label": "B  back from another time"},
+    {"f": "Reports/Captures/docs/time_a.png", "label": "|A-B| x8  {stats}", "minus": "Reports/Captures/docs/time_b.png", "gain": 8} ]},
+  {"out": "Docs/Images/50_smoke_layers.jpg", "cols": 4, "w": 480, "h": 270, "font": 17, "cells": [
+    {"f": "Reports/Captures/docs/layer_1.png", "label": "1  CRAFT + SKY"},
+    {"f": "Reports/Captures/docs/layer_2.png", "label": "2  + CLOUD"},
+    {"f": "Reports/Captures/docs/layer_3.png", "label": "3  + SMOKE"},
+    {"f": "Reports/Captures/docs/layer_4.png", "label": "4  + LIGHT"} ]},
+  {"out": "Docs/Images/51_burst.jpg", "cols": 6, "w": 320, "h": 320, "font": 17, "cells": [
+    {"f": "Reports/Captures/docs/burst_0.png", "label": "61.9 s"},
+    {"f": "Reports/Captures/docs/burst_1.png", "label": "62.1 s"},
+    {"f": "Reports/Captures/docs/burst_2.png", "label": "62.6 s"},
+    {"f": "Reports/Captures/docs/burst_3.png", "label": "63.5 s"},
+    {"f": "Reports/Captures/docs/burst_4.png", "label": "64.9 s"},
+    {"f": "Reports/Captures/docs/burst_5.png", "label": "66.4 s"} ]},
+  {"out": "Docs/Images/52_smoke_age.jpg", "cols": 2, "w": 960, "h": 540, "cells": [
+    {"f": "Reports/Captures/docs/smoke_age.png", "label": "55.0 s"},
+    {"f": "Reports/Captures/docs/smoke_age_b.png", "label": "101.0 s"} ]},
+  {"out": "Docs/Images/53_infinity.jpg", "cols": 4, "w": 480, "h": 270, "font": 17, "cells": [
+    {"f": "Reports/Captures/docs/inf_155.png", "label": "155.0 s"},
+    {"f": "Reports/Captures/docs/inf_161.png", "label": "161.0 s"},
+    {"f": "Reports/Captures/docs/inf_165.png", "label": "165.0 s"},
+    {"f": "Reports/Captures/docs/inf_169.png", "label": "169.0 s"} ]},
+  {"out": "Docs/Images/60_noise.jpg", "cols": 1, "w": 1920, "h": 640, "cells": [
+    {"f": "Library/MCDev/img/noise.jpg", "label": ""} ]},
+  {"out": "Docs/Images/61_clouds.jpg", "cols": 4, "w": 480, "h": 270, "font": 17, "cells": [
+    {"f": "Reports/Captures/docs/cloud_above.png", "label": "ABOVE"},
+    {"f": "Reports/Captures/docs/cloud_side.png", "label": "BETWEEN"},
+    {"f": "Reports/Captures/docs/cloud_below.png", "label": "BELOW"},
+    {"f": "Reports/Captures/docs/cloud_top.png", "label": "FROM THE TOP"} ]},
+  {"out": "Docs/Images/62_cloud_shadow.jpg", "cols": 2, "w": 960, "h": 540, "cells": [
+    {"f": "Docs/Images/review/before_157.jpg", "label": "BEFORE  157.0 s  free view"},
+    {"f": "Reports/Captures/review/f_157.png", "label": "AFTER  157.0 s  free view"} ]},
+  {"out": "Docs/Images/70_ui_film.jpg", "cols": 1, "w": 1600, "h": 900, "q": 88, "cells": [
+    {"f": "Reports/Captures/ui/ui_film_ja.png", "label": ""} ]},
+  {"out": "Docs/Images/70_ui_film_en.jpg", "cols": 1, "w": 1600, "h": 900, "q": 88, "cells": [
+    {"f": "Reports/Captures/ui/ui_film_en.png", "label": ""} ]},
+  {"out": "Docs/Images/71_ui_explore.jpg", "cols": 1, "w": 1600, "h": 900, "q": 88, "cells": [
+    {"f": "Reports/Captures/ui/ui_explore_ja.png", "label": ""} ]},
+  {"out": "Docs/Images/71_ui_explore_en.jpg", "cols": 1, "w": 1600, "h": 900, "q": 88, "cells": [
+    {"f": "Reports/Captures/ui/ui_explore_en.png", "label": ""} ]},
+  {"out": "Docs/Images/72_ui_studio.jpg", "cols": 1, "w": 1600, "h": 900, "q": 88, "cells": [
+    {"f": "Reports/Captures/ui/ui_studio_ja.png", "label": ""} ]},
+  {"out": "Docs/Images/72_ui_studio_en.jpg", "cols": 1, "w": 1600, "h": 900, "q": 88, "cells": [
+    {"f": "Reports/Captures/ui/ui_studio_en.png", "label": ""} ]},
+  {"out": "Docs/Images/73_ui_about.jpg", "cols": 1, "w": 1600, "h": 900, "q": 88, "cells": [
+    {"f": "Reports/Captures/ui/ui_about_ja.png", "label": ""} ]},
+  {"out": "Docs/Images/73_ui_about_en.jpg", "cols": 1, "w": 1600, "h": 900, "q": 88, "cells": [
+    {"f": "Reports/Captures/ui/ui_about_en.png", "label": ""} ]},
+  {"out": "Docs/Images/74_ui_photo.jpg", "cols": 1, "w": 1600, "h": 900, "q": 88, "cells": [
+    {"f": "Reports/Captures/ui/ui_photo_ja.png", "label": ""} ]},
+  {"out": "Docs/Images/74_ui_photo_en.jpg", "cols": 1, "w": 1600, "h": 900, "q": 88, "cells": [
+    {"f": "Reports/Captures/ui/ui_photo_en.png", "label": ""} ]}
+]

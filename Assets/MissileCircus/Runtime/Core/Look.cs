@@ -39,11 +39,12 @@ namespace MissileCircus
         public static readonly LookKey[] Keys =
         {
             K(0,    3.4f, 18, .0f,  haze:.030f, cover:.94f, towers:.9f, cirrus:.75f, temp:6, bloom:.22f, vig:.30f),
+            // A key marked "cut" takes over exactly on a cut of the camera; the key just before it is held until then. A short ramp instead would show the average of two suns for one frame.
             // the portrait turns the sun behind the subject: rim light and long shadows instead of a flat front light
             K(6.48f, 4.8f, 19, .1f, haze:.028f, cover:.93f, towers:.9f, cirrus:.72f, temp:5, bloom:.21f, vig:.29f),
-            K(6.52f, 8.5f, 296, .0f, haze:.026f, cover:.93f, towers:.9f, cirrus:.72f, temp:5, bloom:.24f, vig:.29f),
+            K(6.5f, 8.5f, 296, .0f, cut:true, haze:.026f, cover:.93f, towers:.9f, cirrus:.72f, temp:5, bloom:.24f, vig:.29f),
             K(10.98f, 8.5f, 296, .0f, haze:.026f, cover:.93f, towers:.9f, cirrus:.72f, temp:5, bloom:.24f, vig:.29f),
-            K(11.02f, 5.8f, 20, .2f, haze:.026f, cover:.92f, towers:.9f, cirrus:.7f, temp:5, bloom:.20f, vig:.28f),
+            K(11, 5.8f, 20, .2f, cut:true, haze:.026f, cover:.92f, towers:.9f, cirrus:.7f, temp:5, bloom:.20f, vig:.28f),
             K(12,   6.0f, 20, .2f, haze:.026f, cover:.92f, towers:.9f, cirrus:.7f, temp:5, bloom:.20f, vig:.28f),
             K(20,   10f,  22, .45f,  haze:.022f, cover:.88f, towers:.9f, cirrus:.6f, temp:2),
             K(28,   27f,  40, .75f, haze:.012f, cover:.80f, towers:1f, cirrus:.55f),
@@ -51,9 +52,9 @@ namespace MissileCircus
             K(52,   9f,   78, .15f, haze:.030f, cover:.92f, towers:1f, cirrus:.4f, temp:10, bloom:.24f, vig:.30f),
             K(56,   8.6f, 79, .0f, haze:.030f, cover:.92f, towers:1f, cirrus:.4f, temp:9, bloom:.24f, vig:.30f),
             K(60.38f, 8f, 80, -.25f, haze:.032f, cover:.93f, towers:1f, cirrus:.4f, temp:9, bloom:.24f, vig:.30f),
-            K(60.42f, 8f, 80, -1.0f, haze:.032f, cover:.93f, towers:1f, cirrus:.4f, temp:9, bloom:.24f, vig:.28f),
+            K(60.4f, 8f, 80, -1.0f, cut:true, haze:.032f, cover:.93f, towers:1f, cirrus:.4f, temp:9, bloom:.24f, vig:.28f),
             K(64.38f, 7.6f, 81, -.95f, haze:.033f, cover:.93f, towers:1f, cirrus:.4f, temp:9, bloom:.24f, vig:.28f),
-            K(64.42f, 7.6f, 81, -.20f, haze:.033f, cover:.93f, towers:1f, cirrus:.4f, temp:9, bloom:.24f, vig:.30f),
+            K(64.4f, 7.6f, 81, -.20f, cut:true, haze:.033f, cover:.93f, towers:1f, cirrus:.4f, temp:9, bloom:.24f, vig:.30f),
             K(68.6f, 7f,  82, -.40f, haze:.034f, cover:.94f, towers:1f, cirrus:.45f, temp:11, bloom:.25f, vig:.31f),
             K(74,   6.5f, 84, .25f, haze:.034f, cover:.94f, towers:1f, cirrus:.5f, temp:12, bloom:.26f, vig:.32f),
             K(80,   16f,  96, .55f, haze:.016f, cover:.80f, towers:.9f, cirrus:.6f, temp:3),

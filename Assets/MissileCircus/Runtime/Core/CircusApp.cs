@@ -29,6 +29,7 @@ namespace MissileCircus
             Debug.Log($"[App] first frame after {StartupSeconds:F2} s, world {WorldSeconds:F2} s, {report.ShortLine1}, {report.ShortLine2}, commit {report.build.commit}");
             if (args.selfTest) { yield return new SelfTest(this).Run(); yield break; }
             if (args.soak) { string bad = null; if (!SafePath.TryResolve(args.benchmark ?? "soak.json", out string sp)) { Quit(3); yield break; } yield return new SoakRunner(this).Run(sp, args.duration, 30, e => bad = e); Debug.Log("[Soak] " + (bad ?? "saved")); Quit(bad == null && errorCount == 0 ? 0 : 4); yield break; }
+            if (args.sequence != null) { string bad = null; if (!SafePath.TryResolve(args.sequence, out string sq)) { Quit(3); yield break; } yield return capture.Sequence(sq, args.width > 0 ? args.width : 1920, args.height > 0 ? args.height : 1080, args.fps, args.time ?? 0, args.duration, args.settle, e => bad = e); Debug.Log("[Sequence] " + (bad ?? "saved")); Quit(bad == null && errorCount == 0 ? 0 : 4); yield break; }
             if (args.capture != null || args.capturePlan != null) { yield return Automation.Captures(this); yield break; } if (args.benchmark != null) { if (!SafePath.TryResolve(args.benchmark, out string p)) { Debug.LogError("[Benchmark] path not allowed"); Quit(3); yield break; } string err = null; yield return benchmark.Run(p, args.warmup, args.duration, args.runs, args.time ?? 0, args.paused, e => err = e); Debug.Log("[Benchmark] " + (err ?? "saved")); if (args.autoExit) Quit(err == null && errorCount == 0 ? 0 : 4); yield break; }
             if (args.autoExit) { double t0 = Time.realtimeSinceStartupAsDouble; while (Time.realtimeSinceStartupAsDouble - t0 < args.duration) yield return null; Quit(errorCount == 0 ? 0 : 4); }
         }
@@ -44,8 +45,8 @@ namespace MissileCircus
 
         void Update()
         {
-            if (!ready) return; meter.Sample(Time.realtimeSinceStartupAsDouble); float dt = Mathf.Min(Time.unscaledDeltaTime, .25f); var ci = Application.isFocused || args.selfTest ? input.Poll(dt) : default; if (!ready) return;
-            if (!capture.Freeze) clock.Tick(Time.unscaledDeltaTime); if (ui.WelcomeOpen && clock.Time > 17.5) clock.Jump(1.2);
+            if (!ready) return; meter.Sample(Time.realtimeSinceStartupAsDouble); float dt = capture.Recording ? capture.FilmStep : Mathf.Min(Time.unscaledDeltaTime, .25f); var ci = Application.isFocused || args.selfTest ? input.Poll(dt) : default; if (!ready) return;
+            if (capture.Recording) clock.Seek(capture.FilmTime); else if (!capture.Freeze) clock.Tick(Time.unscaledDeltaTime); if (ui.WelcomeOpen && clock.Time > 17.5) clock.Jump(1.2);
             bool jumped = clock.Epoch != epoch; epoch = clock.Epoch; world.post.enableBlur = settings.motionBlur && clock.Playing && !capture.Busy && Math.Abs(clock.Rate) >= .2; world.Evaluate(clock.Time); if (jumped) world.Cut(); if (!capture.Busy) { rig.Update(ci, dt, jumped); }
             if (settings.autoResolution && !capture.Busy && !benchmark.Running && auto.Update(dt, settings.fpsLimit > 0 ? settings.fpsLimit : 60)) ApplyQuality(); ui.Tick(dt); audioDirector.Tick(clock, world, settings, rig.mode == CameraMode.Director); if (dirty && Time.unscaledTime > dirtyAt) SaveSettings();
         }

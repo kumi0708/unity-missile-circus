@@ -26,6 +26,8 @@ namespace MissileCircus
             ao = Add<ScreenSpaceAmbientOcclusion>(); ao.intensity.value = 1.2f; ao.radius.value = 1.2f; ao.directLightingStrength.value = .15f; shadow = Add<HDShadowSettings>(); shadow.maxShadowDistance.value = 260; shadow.cascadeShadowSplitCount.value = 3; shadow.cascadeShadowSplit0.value = .09f; shadow.cascadeShadowSplit1.value = .3f;
             flare = Add<ScreenSpaceLensFlare>(); flare.intensity.value = .25f; flare.bloomMip.value = 1; flare.streaksIntensity.value = .12f; flare.warpedFlareIntensity.value = .3f; flare.firstFlareIntensity.value = .35f; flare.secondaryFlareIntensity.value = .35f;
         }
+        /// The exported film can afford more samples along each streak than a live frame.
+        public bool FilmBlur { set { blur.quality.value = value ? ScalableSettingLevelParameter.LevelCount : 1; blur.sampleCount = 32; } }
         T Add<T>() where T : VolumeComponent { var c = profile.Add<T>(true); c.hideFlags = HideFlags.HideAndDontSave; return c; }
 
         public void Apply(in LookKey k, float evBias, VisualStyle style)

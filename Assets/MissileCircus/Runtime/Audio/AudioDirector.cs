@@ -42,6 +42,13 @@ namespace MissileCircus
         /// Blocks until the synthesis is finished. Used by tests and offline export.
         public void Complete() { if (running) Finish(); }
 
+        /// Music and hits as they sound in FILM at full volume, for the exported film. Peaks are rounded off instead of clipped.
+        public short[] FilmMix(float start, float seconds)
+        {
+            int a = (int)(start * Rate), n = Math.Min((int)(seconds * Rate), Frames - a); var o = new short[n * 2];
+            for (int i = 0; i < o.Length; i++) { int k = a * 2 + i; float x = pMusic[k] / 32768f * .82f + pHits[k] / 32768f * .70f, ax = Math.Abs(x); if (ax > .75f) x = Math.Sign(x) * (.75f + .22f * (float)Math.Tanh((ax - .75f) / .22f)); o[i] = (short)(x * 32767); } return o;
+        }
+
         public void Ui(Sound s) => uiClip = (int)s;
 
         /// Once per rendered frame, after the clock and the camera have moved.

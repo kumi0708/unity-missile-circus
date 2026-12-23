@@ -19,11 +19,16 @@ namespace MissileCircus.Editor
             return i >= 0 && i + 1 < a.Length ? a[i + 1] : fallback;
         }
 
+        /// The argument of a script: handed over by the resident editor (DevServer), or -mcArg on the command line.
+        public static string Resident; public static string Argument => Resident ?? Arg("-mcArg", "");
+        /// Reports a failure to the caller: an exception for the resident editor, an exit code for a batch run.
+        public static void Fail(string error) { if (Resident != null) throw new Exception(error); Debug.LogError("[Build] " + error); EditorApplication.Exit(1); }
+
         /// Entry point for Scripts/build.ps1.
         public static void BuildWindows()
         {
-            string error = Run(Arg("-mcConfig", "Release") == "Development");
-            if (error != null) { Debug.LogError("[Build] " + error); EditorApplication.Exit(1); }
+            string error = Argument is "Release" or "Development" ? Run(Argument == "Development") : "unknown configuration '" + Argument + "'";
+            if (error != null) Fail(error);
         }
 
         public static string Run(bool development)

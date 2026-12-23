@@ -7,8 +7,8 @@ namespace MissileCircus
     /// The --demo-* contract of MASTER_SPEC 17.4. Unknown or malformed values are errors, never silently ignored.
     public sealed class AppArgs
     {
-        public string chapter, camera, style, quality, capture, capturePlan, benchmark, ui, language; public double? time; public double duration = 180, warmup = 30; public int runs = 1; public bool paused, autoExit, selfTest, soak, mute; public float[] pose; public float fov; public int warmFrames = 48, width, height, stress; public readonly List<string> errors = new();
-        public bool hosted; public bool Automated => hosted || soak || capture != null || capturePlan != null || benchmark != null || selfTest;
+        public string chapter, camera, style, quality, capture, capturePlan, sequence, benchmark, ui, language; public double? time; public double duration = 180, warmup = 30; public int runs = 1, fps = 60, settle = 12; public bool paused, autoExit, selfTest, soak, mute; public float[] pose; public float fov; public int warmFrames = 48, width, height, stress; public readonly List<string> errors = new();
+        public bool hosted; public bool Automated => hosted || soak || capture != null || capturePlan != null || sequence != null || benchmark != null || selfTest;
 
         public static AppArgs Parse(string[] a)
         {
@@ -29,6 +29,9 @@ namespace MissileCircus
                     case "--demo-paused": r.paused = true; break;
                     case "--demo-capture": r.capture = Next(); break;
                     case "--demo-capture-plan": r.capturePlan = Next(); break;
+                    case "--demo-sequence": r.sequence = Next(); break;
+                    case "--demo-fps": r.fps = (int)Num(1, 120); break;
+                    case "--demo-settle": r.settle = (int)Num(0, 120); break;
                     case "--demo-benchmark": r.benchmark = Next(); break;
                     case "--demo-duration": r.duration = Num(1, 7200); break;
                     case "--demo-warmup": r.warmup = Num(0, 600); break;
