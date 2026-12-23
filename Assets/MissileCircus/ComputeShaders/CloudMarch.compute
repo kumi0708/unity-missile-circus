@@ -27,7 +27,7 @@ float3 RayDir(float2 uv) { return normalize(ComputeWorldSpacePosition(uv, 1e-7, 
             float fade = saturate(1.2 - t / 14000); float d = MCCloudDensity(p, y, w, lod > .8 ? 1 : 0, fade);
             if (d > .002)
             {
-                float se = d * sig; float od = MCCloudOD(p) + MCSmokeOD(p) * .6;
+                float se = d * sig; float od = MCCloudODAll(p) + MCSmokeOD(p) * .6;
                 // two short taps restore the detail the light volume cannot carry
                 float3 p1 = p + sun * 45, p2 = p + sun * 130; od += (MCCloudDensity(p1, MCAltitude(p1), w, 1, .6) * 60 + MCCloudDensity(p2, MCAltitude(p2), MCWeather(p2.xz, lod), 1, 0) * 110) * sig;
                 float3 st = MCSunT(MCAtmoKm(y), sun.y) * _MCSunRad.rgb; float ph = MCCloudPhase(cosT, od);

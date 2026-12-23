@@ -1,0 +1,379 @@
+{
+ "dir": "Reports/Captures/review",
+ "shots": [
+  {
+   "file": "fc_008.png",
+   "time": 8,
+   "style": "cel",
+   "ride": [
+    0,
+    -7,
+    3.2,
+    9,
+    0,
+    0.3,
+    1
+   ],
+   "fov": 46
+  },
+  {
+   "file": "fc_016.png",
+   "time": 16,
+   "style": "cel",
+   "ride": [
+    0,
+    24,
+    -5,
+    -30,
+    0,
+    0,
+    30
+   ],
+   "fov": 52
+  },
+  {
+   "file": "fc_028.png",
+   "time": 28,
+   "style": "cel",
+   "ride": [
+    0,
+    60,
+    40,
+    120,
+    0,
+    0,
+    -60
+   ],
+   "fov": 60
+  },
+  {
+   "file": "fc_042.png",
+   "time": 42,
+   "style": "cel",
+   "ride": [
+    0,
+    -30,
+    14,
+    40,
+    0,
+    0,
+    0
+   ],
+   "fov": 62
+  },
+  {
+   "file": "fc_055.png",
+   "time": 55,
+   "style": "cel",
+   "ride": [
+    0,
+    16,
+    -6,
+    24,
+    0,
+    0,
+    0
+   ],
+   "fov": 60
+  },
+  {
+   "file": "fc_066.png",
+   "time": 66,
+   "style": "cel",
+   "ride": [
+    0,
+    -40,
+    30,
+    -70,
+    0,
+    0,
+    20
+   ],
+   "fov": 62
+  },
+  {
+   "file": "fc_077.png",
+   "time": 77,
+   "style": "cel",
+   "ride": [
+    0,
+    -14,
+    8,
+    16,
+    0,
+    0,
+    0
+   ],
+   "fov": 44
+  },
+  {
+   "file": "fc_088.png",
+   "time": 88,
+   "style": "cel",
+   "ride": [
+    0,
+    120,
+    160,
+    -200,
+    0,
+    0,
+    0
+   ],
+   "fov": 62
+  },
+  {
+   "file": "fc_101.png",
+   "time": 101,
+   "style": "cel",
+   "pose": [
+    -3800,
+    5600,
+    -6600,
+    45,
+    -27
+   ],
+   "fov": 60
+  },
+  {
+   "file": "fc_122.png",
+   "time": 122,
+   "style": "cel",
+   "pose": [
+    -700,
+    5200,
+    5200,
+    35,
+    4
+   ],
+   "fov": 60
+  },
+  {
+   "file": "fc_143.png",
+   "time": 143,
+   "style": "cel",
+   "pose": [
+    2300,
+    12700,
+    4600,
+    0,
+    8
+   ],
+   "fov": 62
+  },
+  {
+   "file": "fc_157.png",
+   "time": 157,
+   "style": "cel",
+   "pose": [
+    2000,
+    17600,
+    6400,
+    0,
+    -50
+   ],
+   "fov": 60
+  },
+  {
+   "file": "fc_169.png",
+   "time": 169,
+   "style": "cel",
+   "pose": [
+    3100,
+    14500,
+    9000,
+    270,
+    0
+   ],
+   "fov": 70
+  },
+  {
+   "file": "fc_178.png",
+   "time": 178,
+   "style": "cel",
+   "pose": [
+    3500,
+    14900,
+    7400,
+    317,
+    -10
+   ],
+   "fov": 46
+  },
+  {
+   "file": "x_in_smoke.png",
+   "time": 61,
+   "ride": [
+    0,
+    45,
+    20,
+    40,
+    0,
+    0,
+    60
+   ],
+   "fov": 65
+  },
+  {
+   "file": "x_below_clouds.png",
+   "time": 88,
+   "fov": 70,
+   "pose": [
+    -4600,
+    700,
+    -9500,
+    350,
+    16
+   ]
+  },
+  {
+   "file": "x_above_clouds.png",
+   "time": 88,
+   "fov": 60,
+   "pose": [
+    -5600,
+    7200,
+    -9500,
+    15,
+    -24
+   ]
+  },
+  {
+   "file": "x_top.png",
+   "time": 84,
+   "fov": 60,
+   "pose": [
+    -5000,
+    7600,
+    -6000,
+    0,
+    -89
+   ]
+  },
+  {
+   "file": "x_bottom.png",
+   "time": 84,
+   "fov": 75,
+   "pose": [
+    -5000,
+    1500,
+    -6000,
+    0,
+    88
+   ]
+  },
+  {
+   "file": "x_close_nose.png",
+   "time": 77,
+   "ride": [
+    0,
+    2.2,
+    1.4,
+    9.5,
+    0,
+    0.3,
+    3
+   ],
+   "fov": 40
+  },
+  {
+   "file": "x_close_engine.png",
+   "time": 77,
+   "ride": [
+    0,
+    3,
+    1.6,
+    -13,
+    0.6,
+    0,
+    -7
+   ],
+   "fov": 36
+  },
+  {
+   "file": "x_close_wing.png",
+   "time": 77,
+   "ride": [
+    0,
+    8.5,
+    2.0,
+    2.2,
+    2,
+    0,
+    -2
+   ],
+   "fov": 42
+  },
+  {
+   "file": "x_close_rival.png",
+   "time": 88,
+   "ride": [
+    1,
+    6.5,
+    2.6,
+    9,
+    0,
+    0,
+    0
+   ],
+   "fov": 44
+  },
+  {
+   "file": "x_close_heavy.png",
+   "time": 18,
+   "ride": [
+    4,
+    55,
+    40,
+    110,
+    0,
+    0,
+    20
+   ],
+   "fov": 50
+  },
+  {
+   "file": "x_close_drone.png",
+   "time": 95.4,
+   "fov": 44,
+   "ride": [
+    7,
+    4,
+    1.5,
+    5,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "file": "x_close_escort.png",
+   "time": 28,
+   "ride": [
+    2,
+    5.5,
+    2,
+    8,
+    0,
+    0,
+    0
+   ],
+   "fov": 44
+  },
+  {
+   "file": "x_in_cloud.png",
+   "time": 16,
+   "fov": 60,
+   "pose": [
+    1200,
+    1500,
+    -3200,
+    20,
+    0
+   ]
+  }
+ ],
+ "width": 1280,
+ "height": 720,
+ "warm": 36,
+ "json": false
+}

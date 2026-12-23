@@ -62,7 +62,7 @@ EditMode、PlayMode、Player内の自己テストを順に実行します。実�
 | `--demo-chapter` | Prelude / Swarm / Breakthrough / Counterpoint / Ascension / Infinity / Epilogue |
 | `--demo-time` | 0–180(秒) |
 | `--demo-camera` | director / free / follow / orbit / trail / overview / photo |
-| `--demo-pose` | `x,y,z,yaw,pitch[,fov]` |
+| `--demo-pose` | `x,y,z,yaw,pitch[,fov]`(メートルと度。pitchは上向きが正) |
 | `--demo-style` | cinematic / cel |
 | `--demo-quality` | Low / Medium / High / Ultra |
 | `--demo-ui` | film / explore / studio / hidden |

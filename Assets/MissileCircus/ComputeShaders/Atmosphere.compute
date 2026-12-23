@@ -57,12 +57,12 @@ float3 MSAt(float h, float mu) { return SAMPLE_TEXTURE2D_LOD(_MCMultiScatter, s_
 // Sun optical depth of the cloudscape in light space: w runs away from the sun, one accumulation per column.
 [numthreads(8,8,1)] void CloudVolume(uint3 id : SV_DispatchThreadID)
 {
-    uint3 dim; _OutVol.GetDimensions(dim.x, dim.y, dim.z); float od = 0, ds = _MCVolP.x * _MCCloudB.z;
+    uint3 dim; _OutVol.GetDimensions(dim.x, dim.y, dim.z); float ds = _MCVolP.x * _MCCloudB.z, leak = exp(-_MCVolP.x / MC_SUN_LEAK); float od = MCCloudODFar(mul(_CloudVolInv, float4((id.xy + .5) / dim.xy, 0, 1)).xyz); // what already shades the entry face
     for (uint z = 0; z < dim.z; z++)
     {
         float3 p = mul(_CloudVolInv, float4((id.xy + .5) / dim.xy, (z + .5) / dim.z, 1)).xyz; float y = MCAltitude(p); float d = 0;
         if (y > _MCCloudA.x && y < MC_CLOUD_CEIL) d = MCCloudDensity(p, y, MCWeather(p.xz, 1.5), 2, 0) * 0.8;
-        _OutVol[uint3(id.xy, z)] = od; od += d * ds;
+        _OutVol[uint3(id.xy, z)] = od; od = od * leak + d * ds;
     }
 }
 // Camera froxels: aerial perspective with volumetric shadows (rgb in-scatter, a transmittance), plus the normalised

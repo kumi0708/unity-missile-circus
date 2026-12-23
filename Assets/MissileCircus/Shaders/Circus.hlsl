@@ -105,11 +105,12 @@ float MCAirT(float w) { return MC_AIR_NEAR * pow(MC_AIR_FAR / MC_AIR_NEAR, w); }
 float4 MCAirAt(float2 uv, float t) { float4 a = SAMPLE_TEXTURE3D_LOD(_MCAir, s_linear_clamp_sampler, float3(uv, MCAirW(t)), 0); float f = saturate(t / 40); return float4(a.rgb * f, lerp(1, a.a, f)); }
 float2 MCCloudDistAt(float2 uv, float t) { return SAMPLE_TEXTURE3D_LOD(_MCCloudDist, s_linear_clamp_sampler, float3(uv, MCAirW(t)), 0).xy; }
 
-float MCCloudOD(float3 p) // optical depth of clouds between p and the sun
+float MCCloudODIn(float3 p, out float inside) // optical depth of clouds between p and the sun; inside: how far the light volume can be trusted here
 {
-    float3 u = mul(_MCCloudVolM, float4(p, 1)).xyz; float3 e = saturate((0.5 - abs(u - 0.5)) * 12);
-    return SAMPLE_TEXTURE3D_LOD(_MCCloudVol, s_linear_clamp_sampler, u, 0).x * min(e.x, min(e.y, e.z > 0 ? 1 : 0));
+    float3 u = mul(_MCCloudVolM, float4(p, 1)).xyz; float3 e = saturate((0.5 - abs(u - 0.5)) * float3(7, 12, 9)); inside = e.x * e.y * e.z;
+    return SAMPLE_TEXTURE3D_LOD(_MCCloudVol, s_linear_clamp_sampler, u, 0).x;
 }
+float MCCloudOD(float3 p) { float w; float od = MCCloudODIn(p, w); return od * w; }
 float MCSmokeOD(float3 p)
 {
     float3 u = mul(_MCSmokeVolM, float4(p, 1)).xyz; float3 e = saturate((0.5 - abs(u - 0.5)) * 10);
