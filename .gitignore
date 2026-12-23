@@ -16,3 +16,6 @@
 /Reports/*.log
 /Reports/*.xml
 /selftest.json
+/Reports/run_*.txt
+/Reports/bench/busy/
+/Reports/bench/**/try_*.json
