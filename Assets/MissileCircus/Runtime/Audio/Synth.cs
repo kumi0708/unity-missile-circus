@@ -122,7 +122,7 @@ namespace MissileCircus
             const int B = 96; int nb = (frames + B - 1) / B + 2; float* gain = (float*)UnsafeUtility.Malloc(nb * 4, 16, Allocator.Persistent); double sq = 0; const float ceil = .89f;
             for (int b = 0; b < nb; b++) { float p = 1e-6f; for (int s = b * B; s < min(frames, (b + 1) * B); s++) { p = max(p, max(abs(dry[s * 2]), abs(dry[s * 2 + 1]))); sq += dry[s * 2] * dry[s * 2]; } gain[b] = min(1, ceil / p); }
             for (int b = 1; b < nb; b++) gain[b] = min(gain[b], gain[b - 1] + .004f); for (int b = nb - 2; b >= 0; b--) gain[b] = min(gain[b], gain[b + 1] + .02f); float peak = 0;
-            for (int s = 0; s < frames; s++) { int b = s / B; float g = min(gain[b], lerp(gain[b], gain[b + 1], (s % B) / (float)B)); float fade = saturate((frames - s) / (R * .6f)) * saturate(s / 480f); float l = clamp(dry[s * 2] * g * fade, -.98f, .98f), r = clamp(dry[s * 2 + 1] * g * fade, -.98f, .98f); peak = max(peak, max(abs(l), abs(r))); output[s * 2] = (short)round(l * 32767); output[s * 2 + 1] = (short)round(r * 32767); }
+            for (int s = 0; s < frames; s++) { int b = s / B; float g = min(gain[b], lerp(gain[b], gain[b + 1], (s % B) / (float)B)); float fade = saturate((frames - s) / (R * .6f)) * saturate(s / 480f) * lerp(.52f, 1, smoothstep(2.5f, 19.5f, (float)s / R)); /* the first chapter opens quietly, the second one strikes at full level */ float l = clamp(dry[s * 2] * g * fade, -.98f, .98f), r = clamp(dry[s * 2 + 1] * g * fade, -.98f, .98f); peak = max(peak, max(abs(l), abs(r))); output[s * 2] = (short)round(l * 32767); output[s * 2 + 1] = (short)round(r * 32767); }
             UnsafeUtility.Free(gain, Allocator.Persistent); meters[0] = peak; meters[1] = (float)sqrt(sq / max(1, frames));
         }
     }

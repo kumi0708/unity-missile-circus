@@ -28,6 +28,13 @@ namespace MissileCircus.Editor
         /// Entry point for Scripts/film.ps1.
         public static void EncodeFilm() { try { Debug.Log("[Film] " + Encode(Build.Argument)); } catch (Exception e) { Build.Fail(e.Message); } }
 
+        /// Writes only the sound of the film again, next to stills that already exist: "dir"
+        public static string Sound(string dir)
+        {
+            var info = JsonUtility.FromJson<Info>(File.ReadAllText(Path.Combine(dir, "film.json"))); var go = new GameObject("Sound") { hideFlags = HideFlags.HideAndDontSave }; var d = go.AddComponent<AudioDirector>();
+            try { d.Begin(new Score()); d.Complete(); CaptureService.WriteWav(Path.Combine(dir, "film.wav"), d.FilmMix(0, info.frames / (float)info.fps)); return $"{info.frames / (float)info.fps:F1} s, peak {d.MusicPeak:F3}, synthesis {d.GenerationSeconds:F1} s"; } finally { UnityEngine.Object.DestroyImmediate(go); }
+        }
+
         /// "dir|out.mp4|megabits"
         public static string Encode(string spec)
         {

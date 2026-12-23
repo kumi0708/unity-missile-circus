@@ -46,7 +46,7 @@ namespace MissileCircus
         public short[] FilmMix(float start, float seconds)
         {
             int a = (int)(start * Rate), n = Math.Min((int)(seconds * Rate), Frames - a); var o = new short[n * 2];
-            for (int i = 0; i < o.Length; i++) { int k = a * 2 + i; float x = pMusic[k] / 32768f * .82f + pHits[k] / 32768f * .70f, ax = Math.Abs(x); if (ax > .75f) x = Math.Sign(x) * (.75f + .22f * (float)Math.Tanh((ax - .75f) / .22f)); o[i] = (short)(x * 32767); } return o;
+            for (int i = 0; i < o.Length; i++) { int k = a * 2 + i; float x = pMusic[k] / 32768f * .72f + pHits[k] / 32768f * .61f, ax = Math.Abs(x); if (ax > .66f) x = Math.Sign(x) * (.66f + .16f * (float)Math.Tanh((ax - .66f) / .16f)); /* AAC overshoots by up to 1.5 dB */ o[i] = (short)(x * 32767); } return o;
         }
 
         public void Ui(Sound s) => uiClip = (int)s;

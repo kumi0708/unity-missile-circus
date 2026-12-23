@@ -46,7 +46,7 @@ namespace MissileCircus
         void Update()
         {
             if (!ready) return; meter.Sample(Time.realtimeSinceStartupAsDouble); float dt = capture.Recording ? capture.FilmStep : Mathf.Min(Time.unscaledDeltaTime, .25f); var ci = Application.isFocused || args.selfTest ? input.Poll(dt) : default; if (!ready) return;
-            if (capture.Recording) clock.Seek(capture.FilmTime); else if (!capture.Freeze) clock.Tick(Time.unscaledDeltaTime); if (ui.WelcomeOpen && clock.Time > 17.5) clock.Jump(1.2);
+            if (capture.Recording) clock.Seek(capture.FilmTime); else if (!capture.Freeze) clock.Tick(Time.unscaledDeltaTime); if (ui.WelcomeOpen && clock.Time > 17.5) clock.Jump(1.2); if (StartPending && audioDirector.Ready) StartFilm();
             bool jumped = clock.Epoch != epoch; epoch = clock.Epoch; world.post.enableBlur = settings.motionBlur && clock.Playing && !capture.Busy && Math.Abs(clock.Rate) >= .2; world.Evaluate(clock.Time); if (jumped) world.Cut(); if (!capture.Busy) { rig.Update(ci, dt, jumped); }
             if (settings.autoResolution && !capture.Busy && !benchmark.Running && auto.Update(dt, settings.fpsLimit > 0 ? settings.fpsLimit : 60)) ApplyQuality(); ui.Tick(dt); audioDirector.Tick(clock, world, settings, rig.mode == CameraMode.Director); if (dirty && Time.unscaledTime > dirtyAt) SaveSettings();
         }
@@ -63,8 +63,14 @@ namespace MissileCircus
             i = Mathf.Clamp(i, 0, Score.Chapters.Length - 1); var c = Score.Chapters[i]; bool play = clock.Playing; ui.ShowEnd(false); if (ui.page == Page.Film) clock.Jump(c.start); else { clock.Jump(c.hero); world.Evaluate(clock.Time); if (rig.mode != CameraMode.Director) { var s = world.shots.Evaluate((float)clock.Time, 0, out _); if (rig.mode is CameraMode.Free) rig.SetPose(s.pos, s.rot, s.fov); else { rig.SetPose(s.pos, s.rot, s.fov); } } } if (settings.keepPlaying) { if (play) clock.Play(); } else clock.Play(); ui.Invalidate();
         }
         public void StepChapter(int d) { int c = Score.ChapterAt((float)clock.Time); if (d < 0 && ui.page == Page.Film && clock.Time - Score.Chapters[c].start > 2) d = 0; GoChapter(c + d); }
-        public void StartFilm() { audioDirector.Muted = false; ui.ShowWelcome(false); ui.ShowEnd(false); clock.Loop = settings.loop; settings.welcomeSeen = true; Dirty(); rig.SetMode(CameraMode.Director, true); ui.SetPage(Page.Film); clock.SetSpeed(1.0); clock.Reverse = false; clock.Jump(0); clock.Play(); }
-        public void StartExplore() { audioDirector.Muted = false; ui.ShowWelcome(false); clock.Loop = settings.loop; settings.welcomeSeen = true; Dirty(); clock.Jump(Score.Chapters[1].hero); clock.Play(); world.Evaluate(clock.Time); rig.SetMode(CameraMode.Director, true); rig.Update(default, 0, true); ui.SetPage(Page.Explore); rig.SetMode(CameraMode.Free); }
+        /// Pressing "watch" while the music is still being computed is remembered: the film starts by itself with its first note.
+        public bool StartPending { get; private set; }
+        public void StartFilm()
+        {
+            if (ui.WelcomeOpen && !audioDirector.Ready && !settings.mute) { StartPending = true; return; }
+            StartPending = false; audioDirector.Muted = false; ui.ShowWelcome(false); ui.ShowEnd(false); clock.Loop = settings.loop; settings.welcomeSeen = true; Dirty(); rig.SetMode(CameraMode.Director, true); ui.SetPage(Page.Film); clock.SetSpeed(1.0); clock.Reverse = false; clock.Jump(0); clock.Play();
+        }
+        public void StartExplore() { StartPending = false; audioDirector.Muted = false; ui.ShowWelcome(false); clock.Loop = settings.loop; settings.welcomeSeen = true; Dirty(); clock.Jump(Score.Chapters[1].hero); clock.Play(); world.Evaluate(clock.Time); rig.SetMode(CameraMode.Director, true); rig.Update(default, 0, true); ui.SetPage(Page.Explore); rig.SetMode(CameraMode.Free); }
 
         // ---------------------------------------------------------------- viewpoints
         public void SetCamera(CameraMode m) { if (rig.SetMode(m) && m != CameraMode.Director && ui.page == Page.Film) ui.SetPage(Page.Explore); ui.Invalidate(); }

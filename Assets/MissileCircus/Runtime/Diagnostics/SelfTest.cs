@@ -23,6 +23,8 @@ namespace MissileCircus
         public IEnumerator Run()
         {
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus; /* other windows may be in front while the test runs */ kb = InputSystem.AddDevice<Keyboard>("TestKeyboard"); mouse = InputSystem.AddDevice<Mouse>("TestMouse"); kb.MakeCurrent(); var c = app.clock; var ui = app.ui; var rig = app.rig; app.settings.mute = true; c.Loop = false;
+            // ---- an impatient start: the film must wait for its music
+            if (!app.audioDirector.Ready) { float volume = app.settings.master; app.settings.master = 0; app.settings.mute = false; c.Jump(1.2); c.Play(); ui.ShowWelcome(true); yield return Press(Key.Space); bool waits = app.StartPending && ui.WelcomeOpen; double t = Time.realtimeSinceStartupAsDouble; while (app.StartPending && Time.realtimeSinceStartupAsDouble - t < 40) yield return null; Check("an early start waits for the music", waits && app.audioDirector.Ready && !ui.WelcomeOpen && c.Playing && c.Time < .5, $"{Time.realtimeSinceStartupAsDouble - t:F1} s"); app.settings.mute = true; app.settings.master = volume; }
             // ---- readout
             yield return Wait(1.6); Check("fps overlay shows a measurement", ui.FpsVisible && !ui.FpsText.StartsWith("--"), ui.FpsText); Check("build line names the engine", ui.BuildText.Contains("Unity 6000.6.9f1") && ui.BuildText.Contains("HDRP"), ui.BuildText.Replace("\n", " / ")); Check("build commit recorded", app.report.build.commit != "N/A", app.report.build.commit);
             c.Jump(30); c.Pause(); yield return Wait(1.2); int v = app.meter.Version; yield return Wait(1.2); Check("fps keeps updating while paused", app.meter.Version > v && app.meter.Fps > 0, ui.FpsText);
