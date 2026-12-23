@@ -22,7 +22,7 @@ namespace MissileCircus
 
         public IEnumerator Run()
         {
-            kb = InputSystem.AddDevice<Keyboard>("TestKeyboard"); mouse = InputSystem.AddDevice<Mouse>("TestMouse"); kb.MakeCurrent(); var c = app.clock; var ui = app.ui; var rig = app.rig; app.settings.mute = true; c.Loop = false;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus; /* other windows may be in front while the test runs */ kb = InputSystem.AddDevice<Keyboard>("TestKeyboard"); mouse = InputSystem.AddDevice<Mouse>("TestMouse"); kb.MakeCurrent(); var c = app.clock; var ui = app.ui; var rig = app.rig; app.settings.mute = true; c.Loop = false;
             // ---- readout
             yield return Wait(1.6); Check("fps overlay shows a measurement", ui.FpsVisible && !ui.FpsText.StartsWith("--"), ui.FpsText); Check("build line names the engine", ui.BuildText.Contains("Unity 6000.6.9f1") && ui.BuildText.Contains("HDRP"), ui.BuildText.Replace("\n", " / ")); Check("build commit recorded", app.report.build.commit != "N/A", app.report.build.commit);
             c.Jump(30); c.Pause(); yield return Wait(1.2); int v = app.meter.Version; yield return Wait(1.2); Check("fps keeps updating while paused", app.meter.Version > v && app.meter.Fps > 0, ui.FpsText);

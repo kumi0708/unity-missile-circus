@@ -21,7 +21,7 @@ namespace MissileCircus
 
         public void Execute(int id)
         {
-            float* o = data + offset[id]; int n = length[id]; var kind = (Sound)id; bool loop = kind <= Sound.Heavy; int fade = loop ? SynthJob.Rate / 2 : 0; int total = n + fade; float* x = (float*)UnsafeUtility.Malloc(total * 4, 16, Allocator.TempJob);
+            float* o = data + offset[id]; int n = length[id]; var kind = (Sound)id; bool loop = kind <= Sound.Heavy; int fade = loop ? SynthJob.Rate / 2 : 0; int total = n + fade; float* x = (float*)UnsafeUtility.Malloc(total * 4, 16, Allocator.Persistent);
             uint r = (uint)id * 7919u + 4242u; Svf a = default, b = default, c = default, d = default; float p = 0, p1 = 0, p2 = 0, brown = 0, crack = 0;
             for (int i = 0; i < total; i++)
             {
@@ -42,7 +42,7 @@ namespace MissileCircus
                 }
                 x[i] = y;
             }
-            float peak = 1e-5f; for (int i = 0; i < n; i++) { float y = x[i]; if (i < fade) { float k = (float)i / fade; y = y * sqrt(k) + x[n + i] * sqrt(1 - k); } o[i] = y; peak = max(peak, abs(y)); } float g2 = kind >= Sound.Tick ? 1 : .9f / peak; for (int i = 0; i < n; i++) o[i] *= g2; UnsafeUtility.Free(x, Allocator.TempJob);
+            float peak = 1e-5f; for (int i = 0; i < n; i++) { float y = x[i]; if (i < fade) { float k = (float)i / fade; y = y * sqrt(k) + x[n + i] * sqrt(1 - k); } o[i] = y; peak = max(peak, abs(y)); } float g2 = kind >= Sound.Tick ? 1 : .9f / peak; for (int i = 0; i < n; i++) o[i] *= g2; UnsafeUtility.Free(x, Allocator.Persistent);
         }
     }
 }

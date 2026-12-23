@@ -106,9 +106,9 @@ namespace MissileCircus
         [NativeDisableUnsafePtrRestriction] public float* dry, wet; [ReadOnly] public NativeArray<float> kicks; public NativeArray<short> output; public int frames; public float reverb, echo, drive, duck; public NativeArray<float> meters; // peak, rms
         public void Execute()
         {
-            const int R = SynthJob.Rate; int* len = stackalloc int[8] { 1553, 1867, 2131, 2399, 2731, 3089, 3467, 3907 }; float* ring = (float*)UnsafeUtility.Malloc(8 * 4096 * 4, 16, Allocator.TempJob); UnsafeUtility.MemClear(ring, 8 * 4096 * 4); float* lp = stackalloc float[8]; int* w = stackalloc int[8]; for (int i = 0; i < 8; i++) { lp[i] = 0; w[i] = 0; }
+            const int R = SynthJob.Rate; int* len = stackalloc int[8] { 1553, 1867, 2131, 2399, 2731, 3089, 3467, 3907 }; float* ring = (float*)UnsafeUtility.Malloc(8 * 4096 * 4, 16, Allocator.Persistent); UnsafeUtility.MemClear(ring, 8 * 4096 * 4); float* lp = stackalloc float[8]; int* w = stackalloc int[8]; for (int i = 0; i < 8; i++) { lp[i] = 0; w[i] = 0; }
             int ap = 0; const int A1 = 347, A2 = 509; float* al = stackalloc float[A1], ar = stackalloc float[A2]; for (int i = 0; i < A1; i++) al[i] = 0; for (int i = 0; i < A2; i++) ar[i] = 0; int ap2 = 0;
-            int D = (int)(.46875f * R); float* el = (float*)UnsafeUtility.Malloc(D * 8, 16, Allocator.TempJob); UnsafeUtility.MemClear(el, D * 8); int ew = 0; float hl = 0, hr = 0, dcL = 0, dcR = 0; int kick = 0; float since = 10; float* x = stackalloc float[8];
+            int D = (int)(.46875f * R); float* el = (float*)UnsafeUtility.Malloc(D * 8, 16, Allocator.Persistent); UnsafeUtility.MemClear(el, D * 8); int ew = 0; float hl = 0, hr = 0, dcL = 0, dcR = 0; int kick = 0; float since = 10; float* x = stackalloc float[8];
             for (int s = 0; s < frames; s++)
             {
                 float t = (float)s / R; while (kick < kicks.Length && kicks[kick] <= t) { since = 0; kick++; } since += 1f / R; float g = 1 - duck * exp(-since * 8.5f);
@@ -118,12 +118,12 @@ namespace MissileCircus
                 for (int i = 0; i < 8; i++) { float y = x[i]; float fb = y - sum; lp[i] += (fb - lp[i]) * .46f; float gg = pow(10, -3f * len[i] / (R * 3.6f)); ring[i * 4096 + w[i]] = lp[i] * gg + ((i & 1) == 0 ? il : ir) * .35f; if (++w[i] >= len[i]) w[i] = 0; if ((i & 1) == 0) rl += (i & 2) == 0 ? y : -y; else rr += (i & 2) == 0 ? y : -y; }
                 l = l + dry[s * 2] + rl * reverb; r = r + dry[s * 2 + 1] + rr * reverb; hl += (l - hl) * .0032f; hr += (r - hr) * .0032f; l -= hl; r -= hr; dcL = tanh(l * drive); dcR = tanh(r * drive); dry[s * 2] = l * .35f * drive + dcL * .65f; dry[s * 2 + 1] = r * .35f * drive + dcR * .65f;
             }
-            UnsafeUtility.Free(ring, Allocator.TempJob); UnsafeUtility.Free(el, Allocator.TempJob);
-            const int B = 96; int nb = (frames + B - 1) / B + 2; float* gain = (float*)UnsafeUtility.Malloc(nb * 4, 16, Allocator.TempJob); double sq = 0; const float ceil = .89f;
+            UnsafeUtility.Free(ring, Allocator.Persistent); UnsafeUtility.Free(el, Allocator.Persistent);
+            const int B = 96; int nb = (frames + B - 1) / B + 2; float* gain = (float*)UnsafeUtility.Malloc(nb * 4, 16, Allocator.Persistent); double sq = 0; const float ceil = .89f;
             for (int b = 0; b < nb; b++) { float p = 1e-6f; for (int s = b * B; s < min(frames, (b + 1) * B); s++) { p = max(p, max(abs(dry[s * 2]), abs(dry[s * 2 + 1]))); sq += dry[s * 2] * dry[s * 2]; } gain[b] = min(1, ceil / p); }
             for (int b = 1; b < nb; b++) gain[b] = min(gain[b], gain[b - 1] + .004f); for (int b = nb - 2; b >= 0; b--) gain[b] = min(gain[b], gain[b + 1] + .02f); float peak = 0;
             for (int s = 0; s < frames; s++) { int b = s / B; float g = min(gain[b], lerp(gain[b], gain[b + 1], (s % B) / (float)B)); float fade = saturate((frames - s) / (R * .6f)) * saturate(s / 480f); float l = clamp(dry[s * 2] * g * fade, -.98f, .98f), r = clamp(dry[s * 2 + 1] * g * fade, -.98f, .98f); peak = max(peak, max(abs(l), abs(r))); output[s * 2] = (short)round(l * 32767); output[s * 2 + 1] = (short)round(r * 32767); }
-            UnsafeUtility.Free(gain, Allocator.TempJob); meters[0] = peak; meters[1] = (float)sqrt(sq / max(1, frames));
+            UnsafeUtility.Free(gain, Allocator.Persistent); meters[0] = peak; meters[1] = (float)sqrt(sq / max(1, frames));
         }
     }
 }

@@ -1,0 +1,3 @@
+{ "name": "MissileCircus.Tests.EditMode", "rootNamespace": "MissileCircus.Tests",
+  "references": ["MissileCircus.Runtime","MissileCircus.Editor","UnityEngine.TestRunner","UnityEditor.TestRunner","Unity.RenderPipelines.HighDefinition.Runtime","Unity.RenderPipelines.Core.Runtime","Unity.Collections","Unity.Mathematics"],
+  "includePlatforms": ["Editor"], "overrideReferences": true, "precompiledReferences": ["nunit.framework.dll"], "defineConstraints": ["UNITY_INCLUDE_TESTS"], "autoReferenced": false, "allowUnsafeCode": true }

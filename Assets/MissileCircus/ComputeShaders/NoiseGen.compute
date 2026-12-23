@@ -4,6 +4,7 @@
 #pragma kernel Weather
 #pragma kernel Wave
 #pragma only_renderers d3d11
+#pragma warning(disable : 3556) // signed lattice indices wrap below zero; this runs once at start-up
 RWTexture3D<float4> _Out3; RWTexture2D<float4> _Out2; int _Seed;
 uint3 H3(int3 c, int per, uint s) { c = ((c % per) + per) % per; uint3 v = uint3(c) * 1664525u + 1013904223u + s * 374761393u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; v ^= v >> 16; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; return v; }
 float3 F3(int3 c, int per, uint s) { return float3(H3(c, per, s) & 0xffffffu) / 16777215.0; }

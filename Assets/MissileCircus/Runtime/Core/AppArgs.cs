@@ -8,7 +8,7 @@ namespace MissileCircus
     public sealed class AppArgs
     {
         public string chapter, camera, style, quality, capture, capturePlan, benchmark, ui, language; public double? time; public double duration = 180, warmup = 30; public int runs = 1; public bool paused, autoExit, selfTest, soak, mute; public float[] pose; public float fov; public int warmFrames = 48, width, height, stress; public readonly List<string> errors = new();
-        public bool Automated => capture != null || capturePlan != null || benchmark != null || selfTest;
+        public bool hosted; public bool Automated => hosted || soak || capture != null || capturePlan != null || benchmark != null || selfTest;
 
         public static AppArgs Parse(string[] a)
         {

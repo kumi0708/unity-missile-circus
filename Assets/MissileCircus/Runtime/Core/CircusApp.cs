@@ -25,9 +25,11 @@ namespace MissileCircus
         IEnumerator Begin()
         {
             bool direct = args.Automated || args.time.HasValue || args.chapter != null || args.camera != null || args.ui != null; if (!direct) { clock.Jump(1.2); clock.Loop = false; clock.Play(); audioDirector.Muted = true; ui.ShowWelcome(true); } else { ui.ShowWelcome(false); ApplyArgs(); }
-            yield return new WaitForEndOfFrame(); StartupSeconds = Time.realtimeSinceStartupAsDouble; meter.ClearHistory(); // loading is reported on its own, not as a slow frame
+            yield return CaptureService.EndOfFrame(); StartupSeconds = Time.realtimeSinceStartupAsDouble; meter.ClearHistory(); // loading is reported on its own, not as a slow frame
             Debug.Log($"[App] first frame after {StartupSeconds:F2} s, world {WorldSeconds:F2} s, {report.ShortLine1}, {report.ShortLine2}, commit {report.build.commit}");
-            if (args.selfTest) { yield return new SelfTest(this).Run(); yield break; } if (args.capture != null || args.capturePlan != null) { yield return Automation.Captures(this); yield break; } if (args.benchmark != null) { if (!SafePath.TryResolve(args.benchmark, out string p)) { Debug.LogError("[Benchmark] path not allowed"); Quit(3); yield break; } string err = null; yield return benchmark.Run(p, args.warmup, args.duration, args.runs, args.time ?? 0, args.paused, e => err = e); Debug.Log("[Benchmark] " + (err ?? "saved")); if (args.autoExit) Quit(err == null && errorCount == 0 ? 0 : 4); yield break; }
+            if (args.selfTest) { yield return new SelfTest(this).Run(); yield break; }
+            if (args.soak) { string bad = null; if (!SafePath.TryResolve(args.benchmark ?? "soak.json", out string sp)) { Quit(3); yield break; } yield return new SoakRunner(this).Run(sp, args.duration, 30, e => bad = e); Debug.Log("[Soak] " + (bad ?? "saved")); Quit(bad == null && errorCount == 0 ? 0 : 4); yield break; }
+            if (args.capture != null || args.capturePlan != null) { yield return Automation.Captures(this); yield break; } if (args.benchmark != null) { if (!SafePath.TryResolve(args.benchmark, out string p)) { Debug.LogError("[Benchmark] path not allowed"); Quit(3); yield break; } string err = null; yield return benchmark.Run(p, args.warmup, args.duration, args.runs, args.time ?? 0, args.paused, e => err = e); Debug.Log("[Benchmark] " + (err ?? "saved")); if (args.autoExit) Quit(err == null && errorCount == 0 ? 0 : 4); yield break; }
             if (args.autoExit) { double t0 = Time.realtimeSinceStartupAsDouble; while (Time.realtimeSinceStartupAsDouble - t0 < args.duration) yield return null; Quit(errorCount == 0 ? 0 : 4); }
         }
         void ApplyArgs()
@@ -47,7 +49,7 @@ namespace MissileCircus
             bool jumped = clock.Epoch != epoch; epoch = clock.Epoch; world.post.enableBlur = settings.motionBlur && clock.Playing && !capture.Busy && Math.Abs(clock.Rate) >= .2; world.Evaluate(clock.Time); if (jumped) world.Cut(); if (!capture.Busy) { rig.Update(ci, dt, jumped); }
             if (settings.autoResolution && !capture.Busy && !benchmark.Running && auto.Update(dt, settings.fpsLimit > 0 ? settings.fpsLimit : 60)) ApplyQuality(); ui.Tick(dt); audioDirector.Tick(clock, world, settings, rig.mode == CameraMode.Director); if (dirty && Time.unscaledTime > dirtyAt) SaveSettings();
         }
-        void LateUpdate() { if (!ready) return; var o = capture.Override; int w = o.x > 0 ? o.x : Screen.width, h = o.y > 0 ? o.y : Screen.height; if (w > 0 && h > 0) world.BeforeRender(w, h); }
+        void LateUpdate() { if (!ready) return; var o = capture.Override; int w = o.x > 0 ? o.x : Screen.width, h = o.y > 0 ? o.y : Screen.height; if (w > 0 && h > 0) world.BeforeRender(w, h); if (Application.isBatchMode && world.camera.targetTexture) world.camera.Render(); }
 
         // ---------------------------------------------------------------- transport
         public void TogglePlay() { if (ui.EndOpen) ui.ShowEnd(false); clock.Toggle(); audioDirector.Muted = false; }

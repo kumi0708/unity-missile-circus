@@ -5,6 +5,7 @@
 #pragma kernel SumZ
 #pragma kernel Integrate
 #pragma only_renderers d3d11
+#pragma warning(disable : 3556) // signed lattice indices wrap below zero; this runs once at start-up
 #define N 96
 RWTexture3D<float> _D; RWTexture3D<float2> _SX, _SY, _SZ; Texture3D<float> _DT; Texture3D<float2> _TX, _TY, _TZ; SamplerState s_linear_clamp_sampler;
 RWTexture2D<float4> _A, _B; int _Tile, _TilePx, _Cols;

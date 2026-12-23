@@ -23,7 +23,7 @@ namespace MissileCircus
             for (int i = 0; i < A; i++) for (int j = 0; j < B; j++)
             {
                 Vector3 di = p[Mathf.Min(i + 1, A - 1), j] - p[Mathf.Max(i - 1, 0), j]; int a = closeU ? (j - 1 + B - 1) % (B - 1) : Mathf.Max(j - 1, 0), b = closeU ? (j + 1) % (B - 1) : Mathf.Min(j + 1, B - 1); Vector3 dj = p[i, b] - p[i, a];
-                var c = Vector3.Cross(di, dj); if (c.sqrMagnitude < 1e-14f) { int i2 = i < A / 2 ? Mathf.Min(i + 1, A - 1) : Mathf.Max(i - 1, 0); c = Vector3.Cross(p[Mathf.Min(i2 + 1, A - 1), j] - p[Mathf.Max(i2 - 1, 0), j], p[i2, b] - p[i2, a]); } q[i, j] = c.sqrMagnitude > 1e-20f ? c.normalized * (flip ? -1 : 1) : Vector3.up;
+                var c = Vector3.Cross(di, dj); if (c.sqrMagnitude < 1e-14f) { int i2 = i < A / 2 ? Mathf.Min(i + 1, A - 1) : Mathf.Max(i - 1, 0); c = Vector3.Cross(p[Mathf.Min(i2 + 1, A - 1), j] - p[Mathf.Max(i2 - 1, 0), j], p[i2, b] - p[i2, a]); } q[i, j] = c.sqrMagnitude > 1e-20f ? c / c.magnitude /* Vector3.normalized gives zero below 1e-5 */ * (flip ? -1 : 1) : Vector3.up;
             }
             if (pick == null) { int s = v.Count; for (int i = 0; i < A; i++) for (int j = 0; j < B; j++) Add(p[i, j], q[i, j], t[i, j], part); for (int i = 0; i < A - 1; i++) for (int j = 0; j < B - 1; j++) Quad(s + i * B + j, s + (i + 1) * B + j, s + (i + 1) * B + j + 1, s + i * B + j + 1, flip); }
             else for (int i = 0; i < A - 1; i++) for (int j = 0; j < B - 1; j++) { var k = pick(i, j); if ((int)k < 0) continue; int a = Add(p[i, j], q[i, j], t[i, j], k), b = Add(p[i + 1, j], q[i + 1, j], t[i + 1, j], k), c = Add(p[i + 1, j + 1], q[i + 1, j + 1], t[i + 1, j + 1], k), d = Add(p[i, j + 1], q[i, j + 1], t[i, j + 1], k); Quad(a, b, c, d, flip); }

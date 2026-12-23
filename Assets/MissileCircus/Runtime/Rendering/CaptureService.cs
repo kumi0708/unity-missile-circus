@@ -13,6 +13,8 @@ namespace MissileCircus
     {
         readonly CircusApp app; public bool Busy { get; private set; } public Vector2Int Override { get; private set; } public CaptureService(CircusApp a) => app = a;
         public bool Freeze => Busy;
+        /// A batch mode editor has no game view: it never reaches the end of a frame and draws no camera by itself (see CircusApp.LateUpdate).
+        public static object EndOfFrame() => Application.isBatchMode ? null : new WaitForEndOfFrame();
 
         /// done(error, path): error is null on success.
         public IEnumerator Take(string path, int width, int height, bool ui, int warm, Action<string, string> done, bool writeJson = true)
@@ -24,9 +26,9 @@ namespace MissileCircus
             for (int i = 0; i < warm && error == null; i++) yield return null;
             if (ui && error == null)
             {   // the panel is drawn on top of a fresh copy of the picture each frame, at the size of the capture
-                app.ui.SetCapturing(false); app.ui.SetTarget(final); for (int i = 0; i < 6; i++) { yield return new WaitForEndOfFrame(); Graphics.Blit(beauty, final); } yield return new WaitForEndOfFrame(); src = final;
+                app.ui.SetCapturing(false); app.ui.SetTarget(final); for (int i = 0; i < 6; i++) { yield return EndOfFrame(); Graphics.Blit(beauty, final); } yield return EndOfFrame(); src = final;
             }
-            if (error == null) { yield return new WaitForEndOfFrame(); var req = AsyncGPUReadback.Request(src, 0, TextureFormat.RGBA32); while (!req.done) yield return null; if (req.hasError) error = "readback"; else { try { var data = req.GetData<byte>(); if (LooksBroken(data, width, height, out string why)) error = why; for (int i = 3; i < data.Length; i += 4) data[i] = 255; bool jpg = full.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase); using var enc = jpg ? ImageConversion.EncodeNativeArrayToJPG(data, GraphicsFormat.R8G8B8A8_SRGB, (uint)width, (uint)height, 0, 92) : ImageConversion.EncodeNativeArrayToPNG(data, GraphicsFormat.R8G8B8A8_SRGB, (uint)width, (uint)height); Directory.CreateDirectory(Path.GetDirectoryName(full)); using (var f = File.Create(full)) f.Write(enc.AsSpan()); if (new FileInfo(full).Length != enc.Length) error = "write"; else if (writeJson) File.WriteAllText(Path.ChangeExtension(full, ".json"), Metadata(width, height, warm)); } catch (Exception e) { error = e.GetType().Name + ": " + e.Message; } } }
+            if (error == null) { yield return EndOfFrame(); var req = AsyncGPUReadback.Request(src, 0, TextureFormat.RGBA32); while (!req.done) yield return null; if (req.hasError) error = "readback"; else { try { var data = req.GetData<byte>(); if (LooksBroken(data, width, height, out string why)) error = why; for (int i = 3; i < data.Length; i += 4) data[i] = 255; bool jpg = full.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase); using var enc = jpg ? ImageConversion.EncodeNativeArrayToJPG(data, GraphicsFormat.R8G8B8A8_SRGB, (uint)width, (uint)height, 0, 92) : ImageConversion.EncodeNativeArrayToPNG(data, GraphicsFormat.R8G8B8A8_SRGB, (uint)width, (uint)height); Directory.CreateDirectory(Path.GetDirectoryName(full)); using (var f = File.Create(full)) f.Write(enc.AsSpan()); if (new FileInfo(full).Length != enc.Length) error = "write"; else if (writeJson) File.WriteAllText(Path.ChangeExtension(full, ".json"), Metadata(width, height, warm)); } catch (Exception e) { error = e.GetType().Name + ": " + e.Message; } } }
             if (ui) app.ui.SetTarget(null); app.ui?.SetCapturing(false); cam.targetTexture = null; beauty.Release(); UnityEngine.Object.Destroy(beauty); final.Release(); UnityEngine.Object.Destroy(final); Override = default; Busy = false; app.world.Cut(); app.meter.ResetWindow(); done?.Invoke(error, full);
         }
 

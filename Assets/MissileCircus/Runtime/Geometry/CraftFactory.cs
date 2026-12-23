@@ -7,7 +7,7 @@ namespace MissileCircus
     /// Every flying shape of the film. All designs are original fiction; proportions follow the silhouette, not any real aircraft.
     public static class CraftFactory
     {
-        public sealed class HeroMeshes { public Mesh body, wing, canard, fin, petal; }
+        public sealed class HeroMeshes { public Mesh body, wing, canard, fin; }
         static int L(int lod, int a) => Mathf.Max(4, a >> lod);
 
         // ---- hero "KESTREL ZERO": needle nose, sharp chines, forward swept wings that fold like a swift
