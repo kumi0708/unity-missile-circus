@@ -20,8 +20,8 @@ namespace MissileCircus
             var d = q - p; var u = up ?? Vector3.up; if (Vector3.Cross(d, u).sqrMagnitude < 1e-4f) u = Vector3.forward; var r = Quaternion.LookRotation(d, u); float k = Mathf.Tan(fov * .5f * Mathf.Deg2Rad); r = r * Quaternion.Euler(Mathf.Atan(fy * k) * Mathf.Rad2Deg, -Mathf.Atan(fx * k) * Mathf.Rad2Deg, 0) * Quaternion.Euler(0, 0, roll); return new CamState(p, r, fov, shake, d.magnitude);
         }
         /// Camera bolted to a level frame that travels with the craft: x right, y up, z along the flight direction.
-        static Vector3 Ride(Craft c, float t, Vector3 o, float lag = 0) { var p = c.Pose(W(t) - lag); var f = p.velocity.normalized; var r = Vector3.Cross(Vector3.up, f).normalized; if (r.sqrMagnitude < .1f) r = Vector3.right; return p.position + r * o.x + Vector3.Cross(f, r) * o.y + f * o.z; }
-        static Vector3 Pos(Craft c, float t, float dt = 0) => c.Pose(W(t) + dt).position;
+        static Vector3 Ride(Craft c, float t, Vector3 o, float lag = 0) { var p = c.Pose(W(t), -lag); var f = p.velocity.normalized; var r = Vector3.Cross(Vector3.up, f).normalized; if (r.sqrMagnitude < .1f) r = Vector3.right; return p.position + r * o.x + Vector3.Cross(f, r) * o.y + f * o.z; }
+        static Vector3 Pos(Craft c, float t, float dt = 0) => c.Pose(W(t), dt).position;
         static float L(float a, float b, float x) => Mathf.Lerp(a, b, x); static float E(float a, float b, float x) => Mathf.Lerp(a, b, S5(x)); static Vector3 E(Vector3 a, Vector3 b, float x) => Vector3.Lerp(a, b, S5(x));
 
         public ShotList(Score score)
@@ -37,7 +37,7 @@ namespace MissileCircus
             Add(20, 23.4f, "Launch deck", (t, x) => { var h = s.heavy[0].Pose(W(t)); return Aim(h.position + h.rotation * V(L(52, 205, S01(x)), L(24, 74, S01(x)), L(150, 128, x)), h.position + h.rotation * V(0, L(10, 74, S5(x * 1.2f)), L(20, -10, x)), L(50, 62, x), L(4, -5, x), 0, 0, .5f + 1.0f * S01((t - 20.7f) / .3f)); });
             Add(23.4f, 27.2f, "Corolla", (t, x) => { float a = L(196, 222, x); return Aim(V(8400, 3700, 300) - Az(a - 180) * L(2350, 2050, x) + V(0, L(-280, 60, x), 0), V(8400, L(3760, 3890, x), 300), L(48, 52, x), L(-3, 2, x), 0, -.05f, .15f); });
             Add(27.2f, 30.8f, "Pursuit", (t, x) => Aim(Ride(H, t, V(L(9, -7.5f, S01(x)), L(-2.6f, 3.4f, x), L(15.5f, 12.5f, x)), -.01f), Ride(H, t, V(L(-1.5f, 1, x), 1.2f, -16)), L(58, 66, x), L(-14, 12, S01(x)), 0, .05f, .7f));
-            Add(30.8f, 34f, "Through the weave", (t, x) => Aim(Ride(H, t, V(L(46, -30, S01(x)), L(30, 16, x), L(-330, -250, x)), .0f), Ride(H, t, V(0, 0, 0)), L(25, 20, x), L(16, -18, S01(x)), 0, 0, .8f));
+            Add(30.8f, 34f, "Through the weave", (t, x) => Aim(Ride(H, t, V(L(205, 128, S01(x)), L(72, 34, x), L(-150, -205, x)), .0f), Ride(H, t, V(0, 0, L(-60, -26, x))), L(46, 34, x), L(10, -9, S01(x)), 0, 0, .7f));
             Add(34, 37.4f, "Breath", (t, x) => Aim(Ride(H, t, V(L(-46, -27, x), L(-13, -4, x), L(26, 9, x))), Ride(H, t, V(0, 1, 2)), L(40, 34, x), L(2, -2, x), L(-.12f, .10f, x), -.05f, .15f));
             Add(37.4f, 41.2f, "Spirals", (t, x) => { var k = s.packs[1]; float q = (W(t) - k.t0) / k.T; var o = Vector3.Cross(k.At(.5f) - k.At(.44f), Vector3.up).normalized; var c = k.At(.50f) + o * 74 + V(0, L(-34, 6, x), 0); return Aim(c, k.At(Mathf.Clamp(q + .015f, .12f, .92f)), L(38, 66, S01(x * 1.2f)), L(-7, 9, x), 0, 0, .25f + 1.6f * Bell(q, .5f, .07f)); });
             Add(41.2f, 44.3f, "Shoulder", (t, x) => Aim(Ride(H, t, V(L(4.4f, 5.6f, x), L(3.0f, 2.2f, x), L(-12, -14, x)), .015f), Ride(H, t, V(-2, .5f, 34), -.10f), L(62, 70, x), L(-20, 24, S01(x)), 0, 0, 1.0f));
@@ -45,7 +45,7 @@ namespace MissileCircus
             // ---- Breakthrough
             Add(50, 54.2f, "Into smoke", (t, x) => Aim(Ride(H, t, V(L(-5, 4, S01(x)), L(5.2f, 3.0f, x), L(-30, -21, x)), .03f), Ride(H, t, V(0, 1, 40), -.05f), L(56, 70, x), L(-7, 9, S01(x)), 0, 0, .9f));
             Add(54.2f, 57.6f, "Fire behind", (t, x) => Aim(Ride(H, t, V(L(-8, 6, S01(x)), L(-1.8f, 3.2f, x), L(17, 21, x))), Ride(H, t, V(0, .8f, -9)), L(48, 58, x), L(8, -8, x), L(.1f, -.1f, x), 0, .9f));
-            var pass = Ride(H, 59.6f, V(9, -4.5f, 0)); Add(57.6f, 60.4f, "Pass", (t, x) => Aim(pass + Az(80) * L(-10, 14, x), Pos(H, t), E(30, 62, (t - 58.6f) / 1.1f), 0, 0, 0, .4f + 3 * Bell(t, 59.62f, .28f)));
+            var pass = Ride(H, 59.6f, V(14, -7f, 0)); Add(57.6f, 60.4f, "Pass", (t, x) => Aim(pass + Az(80) * L(-10, 14, x), Pos(H, t), E(30, 62, (t - 58.6f) / 1.1f), 0, 0, 0, .4f + 3 * Bell(t, 59.62f, .28f)));
             Add(60.4f, 64.4f, "Roll", (t, x) => Aim(Ride(H, t, V(L(12.5f, 10, x), L(1.4f, -2.5f, x), L(-7, 6, S01(x)))), Ride(H, t, V(0, .2f, L(1, -1, x))), L(46, 42, x), L(-10, 8, x), L(.1f, -.08f, x), 0, .6f));
             Add(64.4f, 68.6f, "Embers", (t, x) => Aim(Ride(H, t, V(L(-24, -14, x), L(-17, -8, x), L(-52, -34, x)), .05f), Ride(H, t, V(0, 0, 34)), L(44, 52, x), L(12, -4, x), -.04f, 0, .8f));
             Add(68.6f, 72.45f, "Light ahead", (t, x) => Aim(Ride(H, t, V(L(3, -2.2f, x), L(3.4f, 2.4f, x), L(-20, -25, x)), .02f), Ride(H, t, V(0, 2, 60)), L(66, 46, S5(x)), L(-8, 0, S01(x)), 0, 0, L(.9f, 1.5f, x)));

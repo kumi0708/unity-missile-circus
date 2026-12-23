@@ -65,7 +65,7 @@ namespace MissileCircus
             m.m = Matrix4x4.identity; return m.Build($"Projectile{kind}_{lod}");
         }
 
-        /// Dart shaped wingman, also used (tinted) as the rival.
+        /// Dart shaped wingman.
         public static Mesh Escort(int lod)
         {
             var m = new MeshBuilder(); int a = L(lod, 64), b = L(lod, 48);
@@ -73,6 +73,35 @@ namespace MissileCircus
             m.Loft(new[] { new R(4.0f, .02f, .02f, .05f, .26f), new R(3.0f, .24f, .28f, .1f, .34f, 2.2f), new R(1.8f, .27f, .32f, .1f, .42f, 2.2f), new R(.4f, .04f, .05f, .05f, .52f) }, L(lod, 24), L(lod, 24), Part.Glass, (z, t) => Mathf.Sin(t) < .15f || Mathf.Abs(z - 2.9f) < .05f ? Part.Dark : Part.Glass);
             m.Mirror(() => { m.Wing(new[] { new F(new Vector3(.45f, 0, 2.6f), 6.0f, .035f, Vector3.up), new F(new Vector3(1.7f, -.02f, .2f), 3.9f, .034f, Vector3.up), new F(new Vector3(4.1f, -.22f, -2.6f), 1.55f, .03f, Vector3.up), new F(new Vector3(4.5f, -.30f, -3.3f), .7f, .03f, Vector3.up) }, L(lod, 26), L(lod, 24), Part.Hull, (s, c) => c < .04f ? Part.Accent : s > .84f ? Part.Accent : c > .8f && s > .2f && s < .7f ? Part.Dark : Part.Hull); var u = new Vector3(-.8f, .55f, 0); m.Wing(new[] { new F(new Vector3(.62f, .22f, -2.4f), 2.4f, .045f, u), new F(new Vector3(1.32f, 1.75f, -4.2f), .95f, .035f, u) }, L(lod, 14), L(lod, 16), Part.Hull, (s, c) => s > .75f ? Part.Accent : Part.Hull); });
             m.Loft(new[] { new R(-6.05f, .34f, .34f, .34f), new R(-5.5f, .42f, .40f, .40f) }, 6, L(lod, 32), Part.Nozzle); var ni = new[] { new R(-6.05f, .34f, .34f, .34f), new R(-5.2f, .27f, .27f, .27f) }; m.glow = .55f; m.Loft(ni, 6, L(lod, 28), Part.Glow, null, true); m.glow = 1; m.Cap(ni[1], 24, Part.Glow, false); return m.Build("Escort" + lod);
+        }
+
+        /// Night-black manta with hooked canards, a slit visor and drooping wing tips.
+        public static Mesh Rival(int lod)
+        {
+            var m = new MeshBuilder(); int a = L(lod, 80), b = L(lod, 56);
+            var hull = new[] { new R(7.7f, .01f, .01f, .01f, -.12f), new R(6.4f, .13f, .10f, .09f, -.10f, 1.5f), new R(4.4f, .36f, .32f, .20f, -.04f, 1.35f, 2.2f), new R(1.8f, .92f, .50f, .32f, 0, 1.25f, 2.6f), new R(-1.2f, 1.42f, .50f, .38f, .02f, 1.25f, 3), new R(-3.8f, 1.10f, .44f, .40f, 0, 1.5f, 2.8f), new R(-5.6f, .46f, .41f, .41f, 0, 2, 2) };
+            m.Loft(hull, a, b, Part.Hull, (z, t) => { float s = Mathf.Sin(t), c = Mathf.Abs(Mathf.Cos(t)); if (z > 6.9f) return Part.Metal; if (c > .97f && z > -4.4f) return Part.Accent; if (s > .55f && s < .75f && z < -.4f && z > -3.0f) return Part.Dark; return z < -5.0f ? Part.Metal : Part.Hull; });
+            m.Loft(new[] { new R(5.2f, .02f, .02f, .05f, .14f), new R(4.3f, .17f, .20f, .1f, .20f, 1.8f), new R(3.0f, .25f, .27f, .1f, .32f, 1.7f), new R(1.5f, .22f, .20f, .1f, .44f, 1.6f), new R(-.6f, .03f, .04f, .05f, .52f) }, L(lod, 40), L(lod, 28), Part.Glass, (z, t) => { float s = Mathf.Sin(t); return s < .22f || z < 1.7f ? Part.Hull : s > .86f ? Part.Stripe : Part.Glass; });
+            m.Mirror(() =>
+            {
+                m.Wing(new[] { new F(new Vector3(.55f, -.02f, 3.9f), 7.8f, .030f, Vector3.up), new F(new Vector3(1.9f, .10f, .9f), 5.0f, .034f, Vector3.up), new F(new Vector3(3.2f, .06f, -.9f), 2.7f, .032f, new Vector3(.1f, 1, 0)), new F(new Vector3(4.2f, -.18f, -2.1f), 1.9f, .030f, new Vector3(.45f, 1, 0)), new F(new Vector3(4.6f, -.62f, -3.4f), .8f, .030f, new Vector3(.9f, .7f, 0)) }, L(lod, 34), L(lod, 26), Part.Hull, (s, c) => c < .035f ? Part.Accent : s > .80f ? Part.Accent : s > .70f && s < .725f ? Part.Stripe : c > .80f && s > .22f && s < .66f ? Part.Dark : Part.Hull);
+                m.Wing(new[] { new F(new Vector3(.30f, .04f, 4.6f), 1.5f, .05f, Vector3.up), new F(new Vector3(1.15f, .20f, 4.5f), .75f, .045f, Vector3.up), new F(new Vector3(1.62f, .30f, 4.95f), .25f, .04f, Vector3.up) }, L(lod, 14), L(lod, 14), Part.Hull, (s, c) => s > .7f ? Part.Accent : Part.Hull);
+                var u = new Vector3(-.82f, .57f, 0); m.Wing(new[] { new F(new Vector3(1.05f, .26f, -1.7f), 3.1f, .04f, u), new F(new Vector3(1.62f, 1.15f, -3.5f), 1.7f, .036f, u), new F(new Vector3(1.86f, 1.95f, -5.2f), .6f, .03f, u) }, L(lod, 18), L(lod, 18), Part.Hull, (s, c) => s > .78f ? Part.Accent : s > .60f && s < .64f ? Part.Stripe : Part.Hull);
+                var v = new Vector3(.85f, .5f, 0); m.Wing(new[] { new F(new Vector3(.80f, -.30f, -3.0f), 2.0f, .045f, v), new F(new Vector3(1.40f, -1.25f, -4.7f), .7f, .035f, v) }, L(lod, 10), L(lod, 14), Part.Dark);
+                var intake = new[] { new R(-1.4f, .26f, .20f, .20f, -.34f, 2.5f, 2.5f, .92f), new R(.6f, .36f, .22f, .26f, -.36f, 4, 4, .94f), new R(2.0f, .34f, .17f, .24f, -.30f, 5, 5, .86f) }; m.Loft(intake, L(lod, 14), L(lod, 28), Part.Hull, (z, t) => z > 1.8f ? Part.Metal : Part.Hull); m.Cap(new R(1.9f, .30f, .14f, .20f, -.30f, 5, 5, .86f), 24, Part.Intake, true);
+                m.glow = .5f; m.Box(new Vector3(.62f, .30f, 1.9f), new Vector3(.018f, .02f, .62f), Part.Glow, .3f); m.glow = 1;
+            });
+            m.Loft(new[] { new R(-6.05f, .34f, .34f, .34f), new R(-5.5f, .43f, .41f, .41f) }, 6, L(lod, 36), Part.Nozzle); var ni = new[] { new R(-6.05f, .34f, .34f, .34f), new R(-5.2f, .27f, .27f, .27f) }; m.glow = .55f; m.Loft(ni, 6, L(lod, 30), Part.Glow, null, true); m.glow = 1; m.Cap(ni[1], 24, Part.Glow, false); return m.Build("Rival" + lod);
+        }
+
+        /// Unmanned dancer: a teardrop carried by a swept, closed ring wing.
+        public static Mesh Drone(int lod)
+        {
+            var m = new MeshBuilder(); m.Loft(new[] { new R(3.4f, .01f, .01f, .01f), new R(2.6f, .24f, .24f, .24f), new R(1.2f, .46f, .46f, .46f), new R(-.8f, .44f, .44f, .44f), new R(-2.6f, .27f, .27f, .27f) }, L(lod, 40), L(lod, 32), Part.Hull, (z, t) => z > 2.2f && z < 2.75f ? Part.Glass : Mathf.Abs(z - .2f) < .10f ? Part.Accent : z < -2.2f ? Part.Metal : Part.Hull);
+            const int N = 64; var ring = new F[N + 1]; for (int i = 0; i <= N; i++) { float a = i / (float)N * Mathf.PI * 2; var o = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0); ring[i] = new F(o * 2.15f + Vector3.forward * (.2f - 1.1f * Mathf.Abs(Mathf.Cos(a))), 1.15f + .25f * Mathf.Abs(Mathf.Cos(a)), .075f, o); }
+            m.Wing(ring, L(lod, 128), L(lod, 16), Part.Hull, (s, c) => c < .06f ? Part.Accent : c > .82f ? Part.Dark : Mathf.Abs(Mathf.Repeat(s * 4 + .5f, 1) - .5f) < .05f ? Part.Stripe : Part.Hull);
+            for (int i = 0; i < 4; i++) { m.m = Matrix4x4.Rotate(Quaternion.Euler(0, 0, 45 + i * 90)); m.Wing(new[] { new F(new Vector3(.36f, 0, .9f), 1.7f, .06f, Vector3.up), new F(new Vector3(2.12f, 0, -.55f), .95f, .05f, Vector3.up) }, L(lod, 10), L(lod, 12), Part.Hull); } m.m = Matrix4x4.identity;
+            m.Loft(new[] { new R(-3.05f, .22f, .22f, .22f), new R(-2.55f, .28f, .28f, .28f) }, 5, L(lod, 28), Part.Nozzle); var ni = new[] { new R(-3.05f, .22f, .22f, .22f), new R(-2.4f, .17f, .17f, .17f) }; m.glow = .55f; m.Loft(ni, 5, L(lod, 24), Part.Glow, null, true); m.glow = 1; m.Cap(ni[1], 20, Part.Glow, false); return m.Build("Drone" + lod);
         }
 
         /// 220 m flying carrier: a split whale-backed hull with a lit canyon between the halves and rows of launch cells.

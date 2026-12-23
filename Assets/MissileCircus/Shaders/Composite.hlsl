@@ -4,17 +4,19 @@
 TEXTURE2D(_MCCloudCol); TEXTURE2D(_MCCloudDepth);
 // Everything between the eye and distance t that is cloud: rgb in-scatter, a transmittance.
 // Totals come from the sharp ray march, the split along depth from the froxel volume.
-float4 MCCloudFront(float2 uv, float t, out float dc)
+// all: nothing solid ends the ray (sea and sky lie behind every cloud), so no split is needed.
+float4 MCCloudFront(float2 uv, float t, bool all, out float dc)
 {
     float4 c = SAMPLE_TEXTURE2D_LOD(_MCCloudCol, s_linear_clamp_sampler, uv, 0); dc = SAMPLE_TEXTURE2D_LOD(_MCCloudDepth, s_linear_clamp_sampler, uv, 0).x;
     if (MC_CEL) { float a = 1 - c.a, b = smoothstep(.30, .62, a); c.rgb *= b / max(a, 1e-3); c.a = 1 - b; }
+    if (all) return c;
     float f = MCCloudDistAt(uv, t).x, fi = MCCloudDistAt(uv, MC_AIR_FAR).x; float k = lerp(smoothstep(.85, 1.15, t / dc), saturate(f / max(fi, 1e-3)), smoothstep(.02, .15, fi));
     return float4(c.rgb * k, 1 - (1 - c.a) * k);
 }
 // Full medium in front of t (air and cloud interleaved): apply as  c * a + rgb.
 float4 MCMediumFront(float2 uv, float t)
 {
-    float dc; float4 c = MCCloudFront(uv, t, dc), at = MCAirAt(uv, t), ac = MCAirAt(uv, min(dc, t));
+    float dc; float4 c = MCCloudFront(uv, t, false, dc), at = MCAirAt(uv, t), ac = MCAirAt(uv, min(dc, t));
     return float4(c.a * at.rgb + (1 - c.a) * ac.rgb + ac.a * c.rgb, at.a * c.a);
 }
 float3 MCStars(float3 d)
@@ -46,6 +48,13 @@ float3 MCSkyBackdrop(float3 dir, bool disk)
     return c * th + (1 - th) * (st2 * lerp(MCHG(cs, .76), MCHG(cs, .1), .45) + MCAmbientSky() * .5);
 }
 float MCSeaT(float3 dir) { float h = MCCam().y, a = MC_INV2R * dot(dir.xz, dir.xz), b = dir.y, d = b * b - 4 * a * h; if (b >= 0 || d < 0) return -1; return (-b - sqrt(d)) / (2 * a); }
+// The cloud march stops at 130 km. From the stratosphere the deck runs on for hundreds more: continue it as a lit surface with the same weather.
+float4 MCFarDeck(float3 dir)
+{
+    float top = _MCCloudA.x + _MCCloudA.y + _MCCloudA.z * .5, h = MCCam().y - top; if (h < 500 || dir.y >= 0) return 0; float a = MC_INV2R * dot(dir.xz, dir.xz), d = dir.y * dir.y - 4 * a * h; if (d < 0) return 0; float t = (-dir.y - sqrt(d)) / (2 * a); float k = smoothstep(96000, 128000, t); if (k <= 0) return 0;
+    float3 p = MCCam() + dir * t; float4 w = MCWeather(p.xz, clamp(log2(t / 30000), 1, 6)); float cov = smoothstep(1 - _MCCloudA.w - .22, 1 - _MCCloudA.w + .12, w.b); float mu = _MCSunDir.y + dot(dir.xz, _MCSunDir.xz) * t / 6360000.0; // the ground curves away under the sun
+    float3 st = MCSunT(2.2, mu) * _MCSunRad.rgb; float3 c = st * MCCloudPhase(dot(dir, _MCSunDir.xyz), .9) * lerp(1.5, 2.2, w.r) + MCAmbientSky() * .5; return float4(c, k * lerp(.72, 1, cov));
+}
 float3 MCOcean(float3 dir, float t)
 {
     float3 p = MCCam() + dir * t; float2 q = p.xz; float tm = _MCTime.x; float2 g = 0; float lod = log2(max(t, 1) / 900);

@@ -27,7 +27,7 @@ namespace MissileCircus
             T Own<T>(T o) where T : UnityEngine.Object { owned.Add(o); return o; }
             Material Mat(string hull, string accent, string stripe, string dark, Vector3 glow, float panel, float wear, float coat, float pilot, float seed) { var m = Own(CoreUtils.CreateEngineMaterial(sh)); m.enableInstancing = true; m.SetColor("_HullColor", Hex(hull)); m.SetColor("_AccentColor", Hex(accent)); m.SetColor("_StripeColor", Hex(stripe)); m.SetColor("_DarkColor", Hex(dark)); m.SetVector("_GlowColor", glow); m.SetVector(k_P, new Vector4(panel, wear, coat, 1)); m.SetVector(k_Q, new Vector4(pilot, seed, 1, 0)); return m; }
             var blue = new Vector3(.30f, .62f, 1f); var amber = new Vector3(1f, .52f, .16f); var red = new Vector3(1f, .24f, .10f);
-            var hero = new CraftFactory.HeroMeshes[3]; var esc = new Mesh[3]; var hev = new Mesh[3]; for (int i = 0; i < 3; i++) { hero[i] = CraftFactory.Hero(i); esc[i] = Own(CraftFactory.Escort(i)); hev[i] = Own(CraftFactory.Heavy(i)); foreach (var q in new[] { hero[i].body, hero[i].wing, hero[i].canard, hero[i].fin }) Own(q); }
+            var hero = new CraftFactory.HeroMeshes[3]; var esc = new Mesh[3]; var hev = new Mesh[3]; var riv = new Mesh[3]; var dro = new Mesh[3]; for (int i = 0; i < 3; i++) { hero[i] = CraftFactory.Hero(i); esc[i] = Own(CraftFactory.Escort(i)); hev[i] = Own(CraftFactory.Heavy(i)); riv[i] = Own(CraftFactory.Rival(i)); dro[i] = Own(CraftFactory.Drone(i)); foreach (var q in new[] { hero[i].body, hero[i].wing, hero[i].canard, hero[i].fin }) Own(q); }
             for (int k = 0; k < 3; k++) for (int l = 0; l < 2; l++) missiles[k, l] = Own(CraftFactory.Projectile(k, l)); for (int i = 0; i < batches.Length; i++) batches[i] = new List<Inst>(256);
             missileMats = new[] { Mat("#E9E7E1", "#C8361E", "#222831", "#33363C", amber, .55f, .35f, .5f, 0, 3), Mat("#D9DEE4", "#1E5FB8", "#222831", "#2A2E36", amber, .55f, .35f, .5f, 0, 5), Mat("#3A3D44", "#F0A020", "#222831", "#24262B", amber, .55f, .5f, .3f, 0, 7) };
             foreach (var c in crafts)
@@ -37,7 +37,8 @@ namespace MissileCircus
                 switch (c.kind)
                 {
                     case CraftKind.Hero: v.size = 10; v.mat = Mat("#E6E3DA", "#F0620F", "#141E3C", "#1E2128", blue, 1, .42f, .85f, 1, 0); Add("Body", Array.ConvertAll(hero, x => x.body)); foreach (var s in new[] { "R", "L" }) { Add("Wing" + s, Array.ConvertAll(hero, x => x.wing)); Add("Canard" + s, Array.ConvertAll(hero, x => x.canard)); Add("Fin" + s, Array.ConvertAll(hero, x => x.fin)); } break;
-                    case CraftKind.Rival: v.size = 7; v.mat = Mat("#23262E", "#D0162A", "#E8E4DA", "#101216", red, .9f, .35f, .9f, 0, 11); Add("Body", esc); break;
+                    case CraftKind.Rival: v.size = 7; v.mat = Mat("#23262E", "#D0162A", "#E8E4DA", "#101216", red, .9f, .35f, .9f, 0, 11); Add("Body", riv); break;
+                    case CraftKind.Drone: v.size = 3.4f; v.mat = Mat("#E9ECEF", c.id % 2 == 0 ? "#2F7FE0" : "#F07A1E", "#1B2432", "#262B33", c.id % 2 == 0 ? blue : amber, .55f, .3f, .8f, 0, 31 + c.id); Add("Body", dro); break;
                     case CraftKind.Heavy: v.size = 115; v.mat = Mat("#7C848E", "#B4491C", "#20242C", "#23272E", amber, 7.5f, .75f, .12f, 0, 23); Add("Body", hev); break;
                     default: v.size = 7; v.mat = Mat("#A9B4C0", "#F3EFE6", "#14305E", "#1D2229", blue, .9f, .45f, .7f, 0, 17 + c.id); Add("Body", esc); break;
                 }
@@ -103,6 +104,7 @@ namespace MissileCircus
                 for (int i = 1; i <= 5; i++) { float q = i * .92f; if (q > len) break; g.Add(n - f * q, .30f * (1 - i * .12f), new Vector3(.75f, .86f, 1) * (46 * th * (1 - i * .15f)), 0, default, .4f); }
             }
             else if (kind == CraftKind.Heavy) for (int s = -1; s <= 1; s += 2) for (int i = 0; i < 3; i++) { var n = P((11 + i * 5.2f) * s, 2 + (i == 1 ? 3.4f : -1.6f), -119); g.Add(n, 8, new Vector3(1, .55f, .20f) * (13 * th), 0, default, 6); g.Add(n - f * 16, 2.3f, new Vector3(1, .60f, .28f) * (15 * th), 1, f * 16, 2); }
+            else if (kind == CraftKind.Drone) { var n = P(0, 0, -3.1f); var c = new Vector3(.55f, .74f, 1); g.Add(n, .8f, c * (18 * th), 0, default, 1); float len = .8f + 2.4f * th; g.Add(n - f * len * .5f, .26f, c * (34 * th), 1, f * len * .5f, .5f); }
             else { var c = kind == CraftKind.Rival ? new Vector3(1, .26f, .12f) : new Vector3(.40f, .66f, 1); var n = P(0, 0, -6.1f); g.Add(n, 1.0f, c * (22 * th), 0, default, 1); float len = 1 + 5 * th; g.Add(n - f * len * .5f, .42f, c * (34 * th), 1, f * len * .5f, .5f); }
             if (kind != CraftKind.Heavy) { float b = Mathf.Repeat(w, 1.25f) < .09f ? 1 : 0; if (b > 0) g.Add(P(0, .9f, -3.2f), .55f, new Vector3(1, .95f, .9f) * 60, 2, default, .5f); }
         }

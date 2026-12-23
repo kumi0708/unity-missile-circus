@@ -69,11 +69,11 @@ void BurstPuff(uint bi, uint k)
     {
         uint lobe = (uint)(r2.y * 9); float3 lr = MCHash3(B.seed * 31u + lobe * 131u) * 2 - 1; float3 ld = normalize(lr + 1e-3); float reach = lerp(.45, 1.5, MCHash1(B.seed + lobe * 17u)); d = normalize(d * .5 + ld);
         float rad = pow(r.z, .5) * reach; float ex = 1 - exp(-age * lerp(5.5, 3.2, rad)); p = B.pos + d * S * rad * ex * 1.05 + B.vel * (1 - exp(-age * 1.1)) / 1.1; p += Swirl(p, B.seed * .001) * S * .055 * ex * (1 + age); p.y += age * age * .35 + age * S * .02;
-        R = S * lerp(.20, .40, r2.z) * (.35 + .75 * ex + age * .10); heat = exp(-age * lerp(1.05, 4.4, saturate(rad * .5 + r.y * .55))) * B.heat; al = saturate(age * 40) * pow(1 - a, 1.2) * .82; emis = FireRamp(heat) * 1.15; float soot = saturate(age * 1.4 - heat); alb = lerp(float3(.46, .40, .35), float3(.20, .185, .175), saturate(soot * .75 + r2.x * .3 - .1)); alb = lerp(alb, .78, smoothstep(.15, .75, a)); alb *= B.color;
+        R = S * lerp(.20, .40, r2.z) * (.35 + .75 * ex + age * .10); heat = exp(-age * lerp(1.05, 4.4, saturate(rad * .5 + r.y * .55))) * B.heat; al = saturate(age * 40) * pow(1 - a, 1.2) * .82; emis = FireRamp(heat) * 1.15; float soot = saturate(age * 1.4 - heat); alb = lerp(float3(.56, .51, .47), float3(.33, .315, .305), saturate(soot * .75 + r2.x * .3 - .1)); alb = lerp(alb, .80, smoothstep(.06, .50, a)); alb *= B.color;
     }
     else if (B.style == 1) // expanding white vapour ring
     {
-        float3 n = normalize(MCHash3(B.seed) * 2 - 1), u = normalize(cross(n, float3(.3, 1, .2))), v = cross(n, u); float an = (layer + r.x * .02) * 6.2831853; float ex = 1 - exp(-age * 2.6); p = B.pos + (u * cos(an) + v * sin(an)) * S * (.25 + 2.1 * ex) + d * S * .10 * ex + B.vel * age * .3; R = S * (.12 + .28 * ex) * lerp(.7, 1.2, r2.z); al = .30 * saturate(age * 18) * pow(1 - a, 2); alb = B.color; heat = 0;
+        float3 n = normalize(MCHash3(B.seed) * 2 - 1), u = normalize(cross(n, float3(.3, 1, .2))), v = cross(n, u); float an = (layer + r.x * .02) * 6.2831853; float ex = 1 - exp(-age * 2.6); float lump = .5 + .5 * sin(an * 3 + B.seed) * sin(an * 7 + B.seed * 1.7), gap = .5 + .5 * sin(an * 5 - B.seed * .6); p = B.pos + (u * cos(an) + v * sin(an)) * S * (.25 + (1.75 + .55 * lump) * ex) + d * S * (.08 + .20 * gap) * ex + B.vel * age * .3; p += Swirl(p, B.seed * .001) * S * .16 * ex * (.4 + age); R = S * (.10 + .30 * ex) * lerp(.45, 1.35, r2.z * lump + .3 * r.z); al = .34 * lerp(.12, 1, gap * lump + .25) * saturate(age * 18) * pow(1 - a, 2); alb = B.color; heat = 0;
     }
     else if (B.style == 3) // sparks: ballistic streaks with drag
     {

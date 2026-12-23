@@ -15,8 +15,8 @@ Shader "Hidden/MissileCircus/Composite"
     {
         float2 uv; float3 dir = normalize(RayOf(i.pos.xy, uv)); float d = LoadCameraDepth(i.pos.xy); float t; float3 c = 0; float keep = 1; float4 air;
         if (d > 0) { t = length(ComputeWorldSpacePosition(uv, d, UNITY_MATRIX_I_VP)); air = MCAirAt(uv, t); }
-        else { keep = 0; float ts = MCSeaT(dir); if (ts > 0) { t = ts; c = MCOcean(dir, t); air = MCAirAt(uv, t); } else { t = 1e6; c = MCSkyBackdrop(dir, true); air = float4(0, 0, 0, 1); } }
-        float dc; float4 cl = MCCloudFront(uv, t, dc), ac = MCAirAt(uv, min(dc, t)); float3 add = cl.a * (c * air.a + air.rgb) + (1 - cl.a) * ac.rgb + ac.a * cl.rgb;
+        else { keep = 0; float ts = MCSeaT(dir); if (ts > 0) { t = ts; c = MCOcean(dir, t); float4 fd = MCFarDeck(dir); c = lerp(c, fd.rgb, fd.a); air = MCAirAt(uv, t); } else { t = 1e6; c = MCSkyBackdrop(dir, true); air = float4(0, 0, 0, 1); } }
+        float dc; float4 cl = MCCloudFront(uv, t, d <= 0, dc), ac = MCAirAt(uv, min(dc, t)); float3 add = cl.a * (c * air.a + air.rgb) + (1 - cl.a) * ac.rgb + ac.a * cl.rgb;
         return float4(add * GetCurrentExposureMultiplier(), keep * cl.a * air.a);
     }
     // depth aware upsample of the smoke buffer

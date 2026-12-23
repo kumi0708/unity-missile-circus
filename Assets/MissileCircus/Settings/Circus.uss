@@ -16,7 +16,7 @@ Label { padding: 0; margin: 0; white-space: nowrap; }
 .btn:focus { border-color: rgb(255, 179, 92); }
 .btn.on { color: rgb(255, 179, 92); background-color: rgba(255, 179, 92, 0.15); }
 .btn-text { font-size: 15px; -unity-text-align: middle-center; }
-.btn > .icon + .btn-text { margin-left: 8px; }
+.both > .btn-text { margin-left: 8px; }
 .round { width: 42px; height: 42px; padding: 0; border-radius: 21px; }
 .small { width: 38px; height: 38px; border-radius: 19px; }
 .small > .icon { width: 20px; height: 20px; }
@@ -34,7 +34,8 @@ Label { padding: 0; margin: 0; white-space: nowrap; }
 
 /* ------------------------------------------------------------ segmented controls */
 .segments { flex-direction: row; background-color: rgba(255, 255, 255, 0.08); border-radius: 19px; padding: 3px; }
-.segments > .seg { height: 32px; border-radius: 16px; padding: 0 13px; color: rgba(255, 255, 255, 0.70); }
+.segments { flex-shrink: 0; }
+.segments > .seg { flex-shrink: 0; height: 32px; border-radius: 16px; padding: 0 13px; color: rgba(255, 255, 255, 0.70); }
 .segments > .seg:hover { color: rgb(255, 255, 255); }
 .segments > .seg.on { background-color: rgba(255, 255, 255, 0.92); color: rgb(12, 17, 27); }
 .seg .btn-text { font-size: 14px; }
@@ -103,7 +104,7 @@ Label { padding: 0; margin: 0; white-space: nowrap; }
 /* ------------------------------------------------------------ side panels */
 .side { position: absolute; right: 24px; top: 92px; bottom: 212px; width: 344px; padding: 14px; transition-property: opacity; transition-duration: 0.25s; }
 .tabs { align-self: stretch; margin-bottom: 12px; flex-shrink: 0; }
-.tabs > .seg { flex-grow: 1; flex-basis: 0; padding: 0 4px; }
+.tabs > .seg { flex-grow: 1; flex-shrink: 1; flex-basis: 0; padding: 0 4px; }
 .list { flex-grow: 1; flex-shrink: 1; }
 .search { height: 38px; margin: 0 0 8px 0; flex-shrink: 0; }
 .search > .unity-base-text-field__input { background-color: rgba(255, 255, 255, 0.08); border-width: 1px; border-color: rgba(255, 255, 255, 0); border-radius: 10px; padding: 0 12px; color: rgb(255, 255, 255); font-size: 15px; -unity-text-align: middle-left; --unity-cursor-color: rgb(255, 179, 92); --unity-selection-color: rgba(255, 179, 92, 0.35); }
@@ -116,11 +117,10 @@ Label { padding: 0; margin: 0; white-space: nowrap; }
 .item-b { font-size: 13px; color: rgba(255, 255, 255, 0.62); margin-top: 1px; }
 .empty { white-space: normal; font-size: 14px; color: rgba(255, 255, 255, 0.70); margin: 16px 8px; }
 .head { font-size: 13px; color: rgb(255, 190, 116); margin: 16px 2px 7px 2px; letter-spacing: 1px; }
-.list > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container > .head:first-child { margin-top: 2px; }
 .sub { font-size: 13px; color: rgba(255, 255, 255, 0.62); margin-bottom: 5px; }
 .stats { font-size: 13px; color: rgba(255, 255, 255, 0.84); white-space: normal; margin: 6px 2px 0 2px; -unity-paragraph-spacing: 4px; }
 .graph { height: 74px; border-radius: 9px; background-color: rgba(255, 255, 255, 0.05); }
-.quality > .seg, .inspect > .seg { flex-grow: 1; padding: 0 6px; }
+.quality > .seg, .inspect > .seg { flex-grow: 1; flex-shrink: 1; padding: 0 6px; }
 .inspect { flex-wrap: wrap; border-radius: 14px; }
 .inspect > .seg { flex-basis: 23%; }
 .noise { width: 256px; height: 256px; align-self: center; margin-top: 8px; border-radius: 10px; }
@@ -138,7 +138,7 @@ Label { padding: 0; margin: 0; white-space: nowrap; }
 .switch.on > .knob { translate: 19px 0; }
 .bar-row { min-height: 36px; padding: 0 2px; }
 .bar { height: 28px; min-width: 88px; flex-grow: 1; justify-content: center; }
-.bar-row > .row-label + .bar { flex-grow: 0; width: 220px; margin-left: 12px; }
+.labelled > .bar { flex-grow: 0; width: 220px; margin-left: 12px; }
 .bar-line { height: 4px; border-radius: 2px; background-color: rgba(255, 255, 255, 0.24); }
 .bar-fill { position: absolute; left: 0; top: 12px; height: 4px; border-radius: 2px; background-color: rgb(255, 179, 92); }
 .bar-knob { position: absolute; top: 6px; width: 16px; height: 16px; margin-left: -8px; border-radius: 8px; background-color: rgb(255, 255, 255); border-width: 2px; border-color: rgb(255, 255, 255); }
@@ -163,7 +163,7 @@ Label { padding: 0; margin: 0; white-space: nowrap; }
 .dot-on { background-color: rgb(128, 218, 152); }
 .dot-off { background-color: rgba(255, 255, 255, 0.35); }
 .dot-na { background-color: rgb(232, 104, 92); }
-.dialog-about .fact .dot + .fact-key { width: 178px; color: rgb(255, 255, 255); }
+.fact-key.mod { width: 178px; color: rgb(255, 255, 255); }
 .flow { flex-direction: row; align-items: center; justify-content: space-between; margin: 6px 0 16px 0; }
 .flow-step { height: 40px; justify-content: center; align-items: center; border-radius: 9px; padding: 0 9px; border-width: 1px; }
 .flow-cpu { border-color: rgb(125, 182, 232); }

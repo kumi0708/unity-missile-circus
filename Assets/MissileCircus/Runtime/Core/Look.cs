@@ -35,7 +35,7 @@ namespace MissileCircus
             ambient = amb, ambientTint = new Vector3(ar, ag, ab), temperature = temp, tint = tint, saturation = sat, contrast = con, bloom = bloom, vignette = vig
         };
 
-        /// Sun azimuth is measured from +Z towards +X.
+        /// ev is the exposure value of the camera: larger is darker. Sun azimuth is measured from +Z towards +X.
         public static readonly LookKey[] Keys =
         {
             K(0,    3.4f, 18, .0f,  haze:.030f, cover:.94f, towers:.9f, cirrus:.75f, temp:6, bloom:.22f, vig:.30f),
@@ -44,8 +44,12 @@ namespace MissileCircus
             K(28,   27f,  40, .75f, haze:.012f, cover:.80f, towers:1f, cirrus:.55f),
             K(48,   31f,  55, .8f, haze:.012f, cover:.78f, towers:1f, cirrus:.5f),
             K(52,   9f,   78, .15f, haze:.030f, cover:.92f, towers:1f, cirrus:.4f, temp:10, bloom:.24f, vig:.30f),
-            K(60,   8f,   80, -.15f, haze:.032f, cover:.93f, towers:1f, cirrus:.4f, temp:9, bloom:.24f, vig:.30f),
-            K(70,   7f,   82, -.15f, haze:.034f, cover:.94f, towers:1f, cirrus:.45f, temp:11, bloom:.25f, vig:.31f),
+            K(56,   8.6f, 79, .0f, haze:.030f, cover:.92f, towers:1f, cirrus:.4f, temp:9, bloom:.24f, vig:.30f),
+            K(60.38f, 8f, 80, -.25f, haze:.032f, cover:.93f, towers:1f, cirrus:.4f, temp:9, bloom:.24f, vig:.30f),
+            K(60.42f, 8f, 80, -1.0f, haze:.032f, cover:.93f, towers:1f, cirrus:.4f, temp:9, bloom:.24f, vig:.28f),
+            K(64.38f, 7.6f, 81, -.95f, haze:.033f, cover:.93f, towers:1f, cirrus:.4f, temp:9, bloom:.24f, vig:.28f),
+            K(64.42f, 7.6f, 81, -.20f, haze:.033f, cover:.93f, towers:1f, cirrus:.4f, temp:9, bloom:.24f, vig:.30f),
+            K(68.6f, 7f,  82, -.40f, haze:.034f, cover:.94f, towers:1f, cirrus:.45f, temp:11, bloom:.25f, vig:.31f),
             K(74,   6.5f, 84, .25f, haze:.034f, cover:.94f, towers:1f, cirrus:.5f, temp:12, bloom:.26f, vig:.32f),
             K(80,   16f,  96, .55f, haze:.016f, cover:.80f, towers:.9f, cirrus:.6f, temp:3),
             K(108,  22f,  110, .7f, haze:.012f, cover:.76f, towers:.8f, cirrus:.6f),

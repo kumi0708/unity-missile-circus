@@ -25,7 +25,8 @@ namespace MissileCircus
         IEnumerator Begin()
         {
             bool direct = args.Automated || args.time.HasValue || args.chapter != null || args.camera != null || args.ui != null; if (!direct) { clock.Jump(1.2); clock.Loop = false; clock.Play(); audioDirector.Muted = true; ui.ShowWelcome(true); } else { ui.ShowWelcome(false); ApplyArgs(); }
-            yield return new WaitForEndOfFrame(); StartupSeconds = Time.realtimeSinceStartupAsDouble; Debug.Log($"[App] first frame after {StartupSeconds:F2} s, world {WorldSeconds:F2} s, {report.ShortLine1}, {report.ShortLine2}, commit {report.build.commit}");
+            yield return new WaitForEndOfFrame(); StartupSeconds = Time.realtimeSinceStartupAsDouble; meter.ClearHistory(); // loading is reported on its own, not as a slow frame
+            Debug.Log($"[App] first frame after {StartupSeconds:F2} s, world {WorldSeconds:F2} s, {report.ShortLine1}, {report.ShortLine2}, commit {report.build.commit}");
             if (args.selfTest) { yield return new SelfTest(this).Run(); yield break; } if (args.capture != null || args.capturePlan != null) { yield return Automation.Captures(this); yield break; } if (args.benchmark != null) { if (!SafePath.TryResolve(args.benchmark, out string p)) { Debug.LogError("[Benchmark] path not allowed"); Quit(3); yield break; } string err = null; yield return benchmark.Run(p, args.warmup, args.duration, args.runs, args.time ?? 0, args.paused, e => err = e); Debug.Log("[Benchmark] " + (err ?? "saved")); if (args.autoExit) Quit(err == null && errorCount == 0 ? 0 : 4); yield break; }
             if (args.autoExit) { double t0 = Time.realtimeSinceStartupAsDouble; while (Time.realtimeSinceStartupAsDouble - t0 < args.duration) yield return null; Quit(errorCount == 0 ? 0 : 4); }
         }
@@ -36,7 +37,7 @@ namespace MissileCircus
         public void SetPose(float[] p) => rig.SetPose(new Vector3(p[0], p[1], p[2]), Quaternion.Euler(-p[4], p[3], 0), p.Length > 5 ? p[5] : 50);
         public void SetCameraNamed(string n) { rig.Update(default, 0, true); if (n == null) return; if (n == "photo") { ui.SetPhoto(true); return; } if (n == "trail") rig.SetMode(CameraMode.Trail, true); else rig.SetMode((CameraMode)Enum.Parse(typeof(CameraMode), n, true), true); }
 
-        void OnLog(string msg, string stack, LogType t) { if (t is LogType.Exception or LogType.Error or LogType.Assert) { errorCount++; firstError ??= msg; } }
+        void OnLog(string msg, string stack, LogType t) { if (t is LogType.Exception or LogType.Error or LogType.Assert) { errorCount++; firstError ??= msg; if (t == LogType.Exception && args.Automated && args.autoExit) Quit(6); } }
         void OnApplicationFocus(bool f) { meter?.ResetWindow(); } void OnApplicationPause(bool p) { meter?.ResetWindow(); }
 
         void Update()

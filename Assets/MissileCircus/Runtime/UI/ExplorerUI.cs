@@ -42,7 +42,8 @@ namespace MissileCircus
             // ---- the always visible corner, on its own panel
             fps = Ui.Raw("-- FPS | -- ms", "fps"); line1 = Ui.Raw(app.report.ShortLine1, "build"); line2 = Ui.Raw(app.report.ShortLine2, "build"); hudBox = new VisualElement().Cls("hud").With(fps, line1, line2); hudBox.RegisterCallback<ClickEvent>(_ => Open("about")); hudRoot.Add(hudBox);
             loadBar = Ui.Box("load"); root.RegisterCallback<PointerMoveEvent>(e => { if (((Vector2)e.position - lastPointer).sqrMagnitude > 2) { lastPointer = e.position; Wake(); } FindTip(e.target as VisualElement); }, TrickleDown.TrickleDown); root.RegisterCallback<PointerDownEvent>(_ => { Wake(); tipFor = null; }, TrickleDown.TrickleDown);
-            root.RegisterCallback<NavigationMoveEvent>(e => { if (e.direction is NavigationMoveEvent.Direction.Next or NavigationMoveEvent.Direction.Previous || Modal) { Wake(); return; } if (e.target is VisualElement { focusable: true } v && v != root && v.ClassListContains("bar")) return; e.StopImmediatePropagation(); root.focusController?.IgnoreEvent(e); }, TrickleDown.TrickleDown);
+            // With nothing focused these events start above our root, so they have to be caught at the top of each panel.
+            foreach (var r in new[] { root, hudRoot }) { var peak = r.panel != null ? r.panel.visualTree : r; peak.RegisterCallback<NavigationMoveEvent>(e => { if (r == root && (e.direction is NavigationMoveEvent.Direction.Next or NavigationMoveEvent.Direction.Previous || Modal)) { Wake(); return; } if (e.target is VisualElement v && v.ClassListContains("bar")) return; e.StopImmediatePropagation(); r.focusController?.IgnoreEvent(e); }, TrickleDown.TrickleDown); }
             app.rig.Notice += k => Toast(L.T(k)); SetPage(Page.Film); Rescale(); Relocalise();
         }
 

@@ -12,3 +12,7 @@
 .vscode/
 /Assets/MissileCircus/Generated/BuildInfo.json
 /Assets/MissileCircus/Generated/BuildInfo.json.meta
+/Reports/Captures/
+/Reports/*.log
+/Reports/*.xml
+/selftest.json

@@ -45,6 +45,8 @@ namespace MissileCircus.Editor
             return null;
         }
 
+        // A bare "unity" would start this very editor (Windows looks in the caller's folder first), so the command line tool is looked up on the PATH.
+        static string CliVersion() { foreach (var d in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(';')) { try { var f = Path.Combine(d.Trim(), "unity.exe"); if (d.Length > 0 && !File.Exists(Path.Combine(d.Trim(), "Data", "Managed", "UnityEngine.dll")) && File.Exists(f)) return Exec(f, "--version"); } catch (ArgumentException) { } } return null; }
         static string Exec(string file, string args)
         {
             try
@@ -70,7 +72,7 @@ namespace MissileCircus.Editor
                 platform = "Windows x64",
                 unityVersion = Application.unityVersion,
                 hdrpVersion = hdrp ?? "N/A",
-                unityCliVersion = Exec("unity", "--version") ?? "N/A",
+                unityCliVersion = CliVersion() ?? "N/A",
                 scriptingBackend = PlayerSettings.GetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone).ToString(),
                 graphicsApis = string.Join(", ", PlayerSettings.GetGraphicsAPIs(BuildTarget.StandaloneWindows64).Select(x => x.ToString())),
                 colorSpace = PlayerSettings.colorSpace.ToString()

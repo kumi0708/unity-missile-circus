@@ -51,5 +51,5 @@ float3 RayDir(float2 uv) { return normalize(ComputeWorldSpacePosition(uv, 1e-7, 
     float4 pc = mul(UNITY_MATRIX_PREV_VP, float4(RayDir(uv) * min(dn, 60000), 1)); float2 pu = pc.xy / pc.w * .5 + .5; pu.y = 1 - pu.y;
     bool ok = _MCTime.w > .5 && pc.w > 0 && all(pu > 0) && all(pu < 1); float4 o = c;
     if (ok) { float4 h = _HistCol.SampleLevel(s_linear_clamp_sampler, pu, 0); h = clamp(h, m - sd * 1.35, m + sd * 1.35); o = lerp(h, c, .11); } else o = m;
-    _OutCol[px] = max(o, 0); _OutDepth[px] = d;
+    _OutCol[px] = max(o, 0); _OutDepth[px] = d > 129000 ? dn : d; // empty pixels next to a cloud take its depth, so that filtering never mixes in "nothing"
 }

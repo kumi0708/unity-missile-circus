@@ -1,0 +1,73 @@
+{
+ "dir": "Reports/Captures/ui",
+ "width": 1920,
+ "height": 1080,
+ "warm": 30,
+ "json": false,
+ "language": "ja",
+ "shots": [
+  {
+   "file": "ui_welcome.png",
+   "time": 9.5,
+   "welcome": true,
+   "ui": "film"
+  },
+  {
+   "file": "ui_film.png",
+   "time": 42,
+   "ui": "film"
+  },
+  {
+   "file": "ui_explore.png",
+   "time": 66,
+   "ui": "explore",
+   "camera": "orbit",
+   "craft": 0
+  },
+  {
+   "file": "ui_studio.png",
+   "time": 101,
+   "ui": "studio",
+   "paths": true
+  },
+  {
+   "file": "ui_settings.png",
+   "time": 28,
+   "ui": "film",
+   "panel": "settings"
+  },
+  {
+   "file": "ui_help.png",
+   "time": 28,
+   "ui": "film",
+   "panel": "help"
+  },
+  {
+   "file": "ui_about_build.png",
+   "time": 88,
+   "ui": "film",
+   "panel": "about",
+   "tab": 0
+  },
+  {
+   "file": "ui_about_arch.png",
+   "time": 88,
+   "ui": "film",
+   "panel": "about",
+   "tab": 2
+  },
+  {
+   "file": "ui_photo.png",
+   "time": 16,
+   "ui": "film",
+   "panel": "photo"
+  },
+  {
+   "file": "ui_explore_en.png",
+   "time": 143,
+   "ui": "explore",
+   "camera": "overview",
+   "language": "en"
+  }
+ ]
+}

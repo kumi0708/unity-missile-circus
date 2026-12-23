@@ -10,7 +10,7 @@ namespace MissileCircus
     /// C2 cubic spline through timed knots. Attitude follows from the curvature, so banking always matches the turn.
     public sealed class CraftSegment
     {
-        public float t0, t1; public Func<float, Vector3> position; public Func<float, float> roll = _ => 0, wings = _ => .5f, thrust = _ => .6f; public Vector3 upHint = Vector3.up; public float bank = 1;
+        public float t0, t1; public Func<float, Vector3> position; public Func<float, float> roll = _ => 0, wings = _ => .5f, thrust = _ => .6f; public Vector3 upHint = Vector3.up; public float bank = 1; public bool corkscrew; // corkscrew: the turn alone decides which way is up, all the way round
         public static CraftSegment Knots(float t0, float t1, params (float t, float x, float y, float z)[] k)
         {
             int n = k.Length; var ts = new float[n]; var p = new Vector3[n]; for (int i = 0; i < n; i++) { ts[i] = TimeWarp.ToWorld(k[i].t); p[i] = new Vector3(k[i].x, k[i].y, k[i].z); }
@@ -37,10 +37,19 @@ namespace MissileCircus
             var s = At(w); bool vis = s != null; if (s == null) { if (segments.Count == 0) return default; s = segments[0]; foreach (var q in segments) if (w >= q.t0) s = q; }
             return Pose(s, w, vis);
         }
+        /// Pose at w + dt on the flight path that is current at w, so that a camera with lag never looks across a cut.
+        public CraftPose Pose(float w, float dt) { var s = At(w); return s == null ? Pose(w + dt) : Pose(s, w + dt); }
         public static CraftPose Pose(CraftSegment s, float w, bool visible = true)
         {
-            const float e = .06f, E = .22f; Vector3 a = s.position(w - e), b = s.position(w), c = s.position(w + e); var v = (c - a) / (2 * e); var acc = (s.position(w - E) + s.position(w + E) - 2 * b) / (E * E); var f = v.sqrMagnitude > 1e-4f ? v.normalized : Vector3.forward; acc -= f * Vector3.Dot(acc, f);
-            var up = s.upHint * 14 + acc * (1.1f * s.bank); up -= f * Vector3.Dot(up, f); if (up.sqrMagnitude < 1e-3f) up = Vector3.Cross(f, Vector3.right); var r = Quaternion.LookRotation(f, up) * Quaternion.Euler(0, 0, s.roll(w));
+            const float e = .06f; float E = s.corkscrew ? .22f : .45f; Vector3 a = s.position(w - e), b = s.position(w), c = s.position(w + e); var v = (c - a) / (2 * e); var acc = (s.position(w - E) + s.position(w + E) - 2 * b) / (E * E); var f = v.sqrMagnitude > 1e-4f ? v.normalized : Vector3.forward; acc -= f * Vector3.Dot(acc, f);
+            Vector3 up;
+            if (s.corkscrew) { up = s.upHint * 14 + acc * (1.1f * s.bank); up -= f * Vector3.Dot(up, f); }
+            else
+            {
+                // Lean into the turn like a coordinated bank. The load is never below one g, so a hard push over the top keeps the wings level instead of flipping the craft in one frame.
+                var u0 = s.upHint - f * Vector3.Dot(s.upHint, f); u0 = u0.sqrMagnitude > 1e-4f ? u0.normalized : Vector3.Cross(f, Vector3.right).normalized; var r0 = Vector3.Cross(u0, f); float k = 1.1f * s.bank, side = Vector3.Dot(acc, r0) * k, pull = Vector3.Dot(acc, u0) * k, load = Mathf.Sqrt(22 * 22 + pull * pull); up = u0 * load + r0 * side;
+            }
+            if (up.sqrMagnitude < 1e-3f) up = Vector3.Cross(f, Vector3.right); var r = Quaternion.LookRotation(f, up) * Quaternion.Euler(0, 0, s.roll(w));
             return new CraftPose { position = b, velocity = v, rotation = r, wings = s.wings(w), thrust = s.thrust(w), flap = Mathf.Clamp(Vector3.Dot(acc, up.normalized) * .012f, -1, 1), visible = visible };
         }
     }
