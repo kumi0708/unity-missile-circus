@@ -13,7 +13,7 @@ float MCTowerRim(float hf) { return .06 + .50 * hf * hf + .055 * sin(hf * 17) * 
 
 float MCProfile(float y, float4 w, out float depthBelow)
 {
-    float base = _MCCloudA.x, st = MCSeaTop(w), tt = MCTowerTop(w); float cov = MCRemap(w.b, 1 - _MCCloudA.w, 1 - _MCCloudA.w + 0.22); float bottom = smoothstep(base, base + 160, y);
+    float base = _MCCloudA.x, st = MCSeaTop(w), tt = MCTowerTop(w); float cov = MCRemap(w.b, 1 - _MCCloudA.w - .10, 1 - _MCCloudA.w + 0.30); float bottom = smoothstep(base, base + 160, y);
     float sea = saturate((st - y) / (180 + _MCCloudA.z * 0.45)) * cov; float hf = (y - base) / max(tt - base, 1); float tw = saturate((w.g * _MCCloudB.y - MCTowerRim(hf)) / .34);
     depthBelow = max(max((st - y) * step(.01, cov), tw * 900), 0); return max(sea, tw) * bottom;
 }

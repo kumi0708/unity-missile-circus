@@ -26,7 +26,7 @@ Shader "Hidden/MissileCircus/Smoke"
         float4 B = SAMPLE_TEXTURE2D(_MCPuffB, s_linear_clamp_sampler, i.uv); float cs = i.ls.z; float fwd = pow(saturate(cs), 5) * 1.9 * (1 - a * .75); float s6 = SixWay(A.rgb, B.rgb, i.ls);
         float3 c;
         if (MC_CEL) { float l = SixWay(A.rgb, B.rgb, i.ls) * .9 + i.q.y * .10; float3 base = i.amb.rgb * .34, sun = i.sun.rgb; c = MCToon3(l * 1.35, base * .95 + sun * .03, base + sun * .085, base + sun * .175, .05) + i.loc.rgb * .10 + i.emis.rgb * step(.25, B.a) * .55; a = smoothstep(.16, .26, a / max(i.sun.a, .05)) * saturate(i.sun.a * 1.7); }
-        else { float am = lerp(dot(A.rgb + B.rgb, 1.0 / 6), A.g, .35); c = i.sun.rgb * (s6 * .30 + fwd * .30) + i.amb.rgb * am * .62 + i.loc.rgb * (SixWay(A.rgb, B.rgb, i.ll) * .30 + .02) + i.emis.rgb * lerp(.12, 1.25, B.a * B.a); }
+        else { float am = lerp(dot(A.rgb + B.rgb, 1.0 / 6), A.g, .35); c = i.sun.rgb * (s6 * .30 + fwd * .30) + i.amb.rgb * am * .62 + i.loc.rgb * (SixWay(A.rgb, B.rgb, i.ll) * .30 + .02) + i.emis.rgb * (.04 + 1.9 * pow(B.a, 2.6)); }
         col = float4(i.med.rgb * a + c * i.med.a * a, a); dep = float4(i.dr.x * a, a, 0, a);
     }
     ENDHLSL
