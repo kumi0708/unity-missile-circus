@@ -53,7 +53,8 @@ float4 MCFarDeck(float3 dir)
 {
     float top = _MCCloudA.x + _MCCloudA.y + _MCCloudA.z * .5, h = MCCam().y - top; if (h < 500 || dir.y >= 0) return 0; float a = MC_INV2R * dot(dir.xz, dir.xz), d = dir.y * dir.y - 4 * a * h; if (d < 0) return 0; float t = (-dir.y - sqrt(d)) / (2 * a); float k = smoothstep(96000, 128000, t); if (k <= 0) return 0;
     float3 p = MCCam() + dir * t; float4 w = MCWeather(p.xz, clamp(log2(t / 30000), 1, 6)); float cov = smoothstep(1 - _MCCloudA.w - .22, 1 - _MCCloudA.w + .12, w.b); float mu = _MCSunDir.y + dot(dir.xz, _MCSunDir.xz) * t / 6360000.0; // the ground curves away under the sun
-    float3 st = MCSunT(2.2, mu) * _MCSunRad.rgb; float3 c = st * MCCloudPhase(dot(dir, _MCSunDir.xyz), .9) * lerp(1.5, 2.2, w.r) + MCAmbientSky() * .5; return float4(c, k * lerp(.72, 1, cov));
+    float3 st = MCSunT(2.2, mu) * _MCSunRad.rgb; float shade = MCCloudODFar(p - float3(0, _MCCloudA.z * .30, 0), clamp(log2(t / 30000), 1, 6)), ct = dot(dir, _MCSunDir.xyz); // heads in the light, gaps in the shade of their neighbours
+    float3 c = st * lerp(MCCloudPhase(ct, .9 + shade), MCCloudPhase(ct, .9), .22 + .25 * w.r) * lerp(1.5, 2.2, w.r) + MCAmbientSky() * .5; return float4(c, k * lerp(.72, 1, cov));
 }
 float3 MCOcean(float3 dir, float t)
 {

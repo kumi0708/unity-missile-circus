@@ -44,16 +44,16 @@ float MCCloudDensityLow(float3 p, float lod) { float y = MCAltitude(p); return M
 
 #define MC_SUN_LEAK 6000.0 // metres after which shade is forgotten: at grazing sun light also arrives sideways, between the cloud heads
 // Outside the light volume the deck is treated as a height field: five widening steps toward the sun.
-float MCCloudODFar(float3 p)
+float MCCloudODFar(float3 p, float lod)
 {
     float od = 0, a = 0, b = 240; [unroll] for (int k = 0; k < 5; k++, a = b, b *= 2.15)
     {
         float t = (a + b) * .5; float3 q = p + _MCSunDir.xyz * t; float y = MCAltitude(q), db; if (y > MC_CLOUD_CEIL) break;
-        float f = MCProfile(y, MCWeather(q.xz, 1.5 + k * .5), db); od += f * f * .42 * (b - a) * exp(-t / MC_SUN_LEAK);
+        float f = MCProfile(y, MCWeather(q.xz, lod + k * .5), db); od += f * f * .42 * (b - a) * exp(-t / MC_SUN_LEAK);
     }
     return od * _MCCloudB.z;
 }
-float MCCloudODAll(float3 p) { float w; float od = MCCloudODIn(p, w); return w > .995 ? od : lerp(MCCloudODFar(p), od, w); }
+float MCCloudODAll(float3 p) { float w; float od = MCCloudODIn(p, w); return w > .995 ? od : lerp(MCCloudODFar(p, 1.5), od, w); }
 
 // Multiple scattering octaves (Wrenninge et al. 2013), dual lobe phase.
 float MCCloudPhase(float c, float od)

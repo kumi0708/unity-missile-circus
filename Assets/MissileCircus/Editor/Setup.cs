@@ -117,12 +117,23 @@ namespace MissileCircus.Editor
             AssetDatabase.SaveAssetIfDirty(lib);
         }
 
+        static bool SceneIsCurrent(CircusAssets library)
+        {
+            if (!System.IO.File.Exists(ScenePath)) return false;
+            var roots = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single).GetRootGameObjects();
+            return roots.Length == 1 && roots[0].TryGetComponent(out Bootstrap b) && b.assets == library;
+        }
+
         static void CreateScene()
         {
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var go = new GameObject("MissileCircus");
-            go.AddComponent<Bootstrap>().assets = AssetDatabase.LoadAssetAtPath<CircusAssets>(LibraryPath);
-            EditorSceneManager.SaveScene(scene, ScenePath);
+            var library = AssetDatabase.LoadAssetAtPath<CircusAssets>(LibraryPath);
+            if (!SceneIsCurrent(library)) // a rewritten scene gets new object ids, which would mark every build as locally modified
+            {
+                var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                var go = new GameObject("MissileCircus");
+                go.AddComponent<Bootstrap>().assets = library;
+                EditorSceneManager.SaveScene(scene, ScenePath);
+            }
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
         }
     }
