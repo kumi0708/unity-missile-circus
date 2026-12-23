@@ -38,7 +38,8 @@ float MCCloudDensity(float3 p, float y, float4 w, float lod, float detailFade)
         if (lod < 0.5) er = lerp(er, 1 - SAMPLE_TEXTURE3D_LOD(_MCNoiseDetail, s_trilinear_repeat_sampler, q.yzx / 97.0, 0).x, 0.30 * saturate(detailFade * 4 - 3));
         d = MCRemap(d, er * _MCCloudB.w * detailFade * (1 - d * 0.65) * (MC_CEL ? .55 : 1), 1);
     }
-    return d * d * (3 - 2 * d) * 0.6 + d * 0.4;
+    // On the rim of a shape only the peaks of the noise survive. They thin out instead of floating as hard pellets.
+    float rim = smoothstep(0, .45, prof); return (d * d * (3 - 2 * d) * 0.6 + d * 0.4) * rim * rim;
 }
 float MCCloudDensityLow(float3 p, float lod) { float y = MCAltitude(p); return MCCloudDensity(p, y, MCWeather(p.xz, lod), 2, 0); }
 
