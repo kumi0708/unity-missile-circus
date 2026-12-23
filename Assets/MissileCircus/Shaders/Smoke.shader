@@ -27,7 +27,7 @@ Shader "Hidden/MissileCircus/Smoke"
         float3 c;
         if (MC_CEL) { float l = SixWay(A.rgb, B.rgb, i.ls) * .9 + i.q.y * .10; float3 base = i.amb.rgb * .34, sun = i.sun.rgb; c = MCToon3(l * 1.35, base * .95 + sun * .03, base + sun * .085, base + sun * .175, .05) + i.loc.rgb * .10 + i.emis.rgb * step(.25, B.a) * .55; a = smoothstep(.16, .26, a / max(i.sun.a, .05)) * saturate(i.sun.a * 1.7); }
         else { float am = lerp(dot(A.rgb + B.rgb, 1.0 / 6), A.g, .35); c = i.sun.rgb * (s6 * .30 + fwd * .30) + i.amb.rgb * am * .62 + i.loc.rgb * (SixWay(A.rgb, B.rgb, i.ll) * .30 + .02) + i.emis.rgb * (.04 + 1.9 * pow(B.a, 2.6)); }
-        col = float4(i.med.rgb * a + c * i.med.a * a, a); dep = float4(i.dr.x * a, a, 0, a);
+        if (_MCCelP.z > .5) { float g = saturate(i.amb.w / .9); c = (.5 + .5 * cos(6.2832 * (g * .75 + float3(0, .33, .67)))) * Luminance(MCAmbientSky()) * 1.6; } col = float4(i.med.rgb * a + c * i.med.a * a, a); dep = float4(i.dr.x * a, a, 0, a);
     }
     ENDHLSL
     SubShader { Tags { "RenderPipeline" = "HDRenderPipeline" } Pass { ZWrite Off ZTest Always Cull Off Blend One OneMinusSrcAlpha HLSLPROGRAM

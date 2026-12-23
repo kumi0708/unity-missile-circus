@@ -18,6 +18,7 @@ MonoBehaviour:
   - {fileID: 4800000, guid: 40995e23b27907e4480f4b5553c44409, type: 3}
   - {fileID: 4800000, guid: a7c24073c65430040ad286afe4f6cd61, type: 3}
   - {fileID: 4800000, guid: d68ae34f1f1a8254899bbf24f0c11187, type: 3}
+  - {fileID: 4800000, guid: 7a02ca324e0e6d9409a0aad6c6ea9838, type: 3}
   - {fileID: 4800000, guid: 82d91002e2cd6204e814c40e5a4ab657, type: 3}
   computes:
   - {fileID: 7200000, guid: af7bf20220f38f7469a092d5648325a7, type: 3}
@@ -27,6 +28,6 @@ MonoBehaviour:
   - {fileID: 7200000, guid: d0eccaf32acd32f4da7d1d028ad2f8a7, type: 3}
   clips: []
   theme: {fileID: -4733365628477956816, guid: c409d22a784dbd54fa8db8a304d37699, type: 3}
-  style: {fileID: 0}
+  style: {fileID: 7433441132597879392, guid: c18a06de8f78e6e4d89ad3de5bc52ff2, type: 3}
   thumbnails: []
-  buildInfo: {fileID: 0}
+  buildInfo: {fileID: 4900000, guid: 2b388a551128d2a43b12216914774289, type: 3}

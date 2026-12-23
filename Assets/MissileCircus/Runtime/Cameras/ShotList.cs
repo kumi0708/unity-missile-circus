@@ -75,6 +75,7 @@ namespace MissileCircus
             Add(175, 180.01f, "One light", (t, x) => Aim(C - Az(186) * L(2400, 2560, S01(x * .5f)) + V(0, L(-240, -300, x), 0), C + V(0, L(0, -30, S01(x)), 0), L(46, 44, x)));
         }
         static float Bell(float x, float c, float w) { float q = (x - c) / w; return Mathf.Exp(-q * q); }
+        public string NameAt(float t) => shots[IndexAt(t)].name;
         public int IndexAt(float t) { for (int i = shots.Count - 1; i > 0; i--) if (t >= shots[i].t0) return i; return 0; }
         public CamState Evaluate(float t, float shakeScale, out int index)
         {

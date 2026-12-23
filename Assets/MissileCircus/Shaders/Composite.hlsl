@@ -7,6 +7,7 @@ TEXTURE2D(_MCCloudCol); TEXTURE2D(_MCCloudDepth);
 float4 MCCloudFront(float2 uv, float t, out float dc)
 {
     float4 c = SAMPLE_TEXTURE2D_LOD(_MCCloudCol, s_linear_clamp_sampler, uv, 0); dc = SAMPLE_TEXTURE2D_LOD(_MCCloudDepth, s_linear_clamp_sampler, uv, 0).x;
+    if (MC_CEL) { float a = 1 - c.a, b = smoothstep(.30, .62, a); c.rgb *= b / max(a, 1e-3); c.a = 1 - b; }
     float f = MCCloudDistAt(uv, t).x, fi = MCCloudDistAt(uv, MC_AIR_FAR).x; float k = lerp(smoothstep(.85, 1.15, t / dc), saturate(f / max(fi, 1e-3)), smoothstep(.02, .15, fi));
     return float4(c.rgb * k, 1 - (1 - c.a) * k);
 }
@@ -35,7 +36,7 @@ float3 MCCirrus(float3 bg, float3 dir)
 float3 MCSkyBackdrop(float3 dir, bool disk)
 {
     float3 c = MCSky(dir); float cs = dot(dir, _MCSunDir.xyz);
-    if (MC_CEL) { float b = saturate(dir.y * 1.6 + .08); float q = floor(b * 7 + .5) / 7; float3 e = normalize(float3(dir.x, max(q / 1.6 - .04, .01), dir.z)); c = lerp(c, MCSky(e), .75); }
+    if (MC_CEL) c = lerp(c, MCSky(normalize(float3(dir.x * .4, max(dir.y, .02) + .05, dir.z * .4))), .45); // a painted gradient, calmer than the real one
     float hz = -sqrt(max(0, 1 - pow(RG / (RG + _MCAtmo.x), 2)));
     if (_MCSunRad.w > 0 && dir.y > hz) c += MCStars(dir) * _MCSunRad.w * saturate(1 - Luminance(c) * 6);
     if (disk && dir.y > hz) { float a = _MCSunDir.w; float x = acos(min(cs, 1)) / a; float3 st = MCSunT(_MCAtmo.x, max(_MCSunDir.y, dir.y)) * _MCSunRad.rgb; c += st * (smoothstep(1.06, .94, x) * 26 * sqrt(saturate(1 - x * x * .6)) + exp(-x * .55) * .22); }

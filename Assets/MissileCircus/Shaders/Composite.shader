@@ -32,6 +32,16 @@ Shader "Hidden/MissileCircus/Composite"
         if (cl.a < .6 && dc < op) t = dc; float2 z = SAMPLE_TEXTURE2D_LOD(_MCSmokeZ, s_linear_clamp_sampler, uv, 0).xy; if (z.y > .35) { float zs = z.x / z.y; if (zs < op) t = zs; }
         if (t < 0) discard; float3 p = dir * t; float4 a = mul(UNITY_MATRIX_UNJITTERED_VP, float4(p, 1)), b = mul(UNITY_MATRIX_PREV_VP, float4(p, 1)); float2 mv = a.xy / a.w - b.xy / b.w; mv.y = -mv.y; float4 o; EncodeMotionVector(mv * .5, o); return o;
     }
+    float4 FragSlice(V2F i) : SV_Target { float2 p = i.pos.xy / 256; float2 n = SAMPLE_TEXTURE3D_LOD(_MCNoiseBase, s_trilinear_repeat_sampler, float3(p, frac(_MCTime.x * .05)), 0).xy; float e = SAMPLE_TEXTURE3D_LOD(_MCNoiseDetail, s_trilinear_repeat_sampler, float3(p, frac(_MCTime.x * .05)), 0).x; return float4(MCRemap(n.x, .35, 1), n.y, e, 1); }
+    // Ink. Creases come from the normals, silhouettes from the curvature of depth, so a flat wing seen at a grazing angle draws no false line.
+    TEXTURE2D_X(_MCNormal);
+    float3 NormalAt(float2 px) { float4 n = LOAD_TEXTURE2D_X(_MCNormal, uint2(clamp(px, 0, _MCScreen.xy - 1))); return UnpackNormalOctQuadEncode(Unpack888ToFloat2(n.xyz) * 2 - 1); }
+    float4 FragInk(V2F i) : SV_Target
+    {
+        float r = _MCCelP.x; float2 p = i.pos.xy; static const float2 K[4] = { float2(1, 0), float2(-1, 0), float2(0, 1), float2(0, -1) }; float d0 = LoadCameraDepth(p), z0 = d0 > 0 ? LinearEyeDepth(d0, _ZBufferParams) : 1e5; float z[4]; float zn = z0; float2 at = p; int k; for (k = 0; k < 4; k++) { float2 q = clamp(p + K[k] * r, 0, _MCScreen.xy - 1); float d = LoadCameraDepth(q); z[k] = d > 0 ? LinearEyeDepth(d, _ZBufferParams) : 1e5; if (z[k] < zn) { zn = z[k]; at = q; } }
+        if (zn > 9e4) discard; float curve = max(abs(z[0] + z[1] - 2 * z0), abs(z[2] + z[3] - 2 * z0)); float ink = smoothstep(.006, .016, curve / zn); if (d0 > 0) { float3 n0 = NormalAt(p); float m = 1; for (k = 0; k < 4; k++) if (z[k] < 9e4) m = min(m, dot(n0, NormalAt(clamp(p + K[k] * r, 0, _MCScreen.xy - 1)))); ink = max(ink, smoothstep(.80, .55, m) * .85); }
+        ink *= saturate(1.25 - zn / 2600); if (ink < .02) discard; return float4(float3(.012, .016, .035) * Luminance(MCAmbientSky()) * GetCurrentExposureMultiplier(), ink * .92);
+    }
     ENDHLSL
     SubShader
     {
@@ -44,6 +54,12 @@ Shader "Hidden/MissileCircus/Composite"
             ENDHLSL }
         Pass { Name "Motion" Blend Off HLSLPROGRAM
             #pragma fragment FragMotion
+            ENDHLSL }
+        Pass { Name "Slice" Blend Off HLSLPROGRAM
+            #pragma fragment FragSlice
+            ENDHLSL }
+        Pass { Name "Ink" Blend SrcAlpha OneMinusSrcAlpha HLSLPROGRAM
+            #pragma fragment FragInk
             ENDHLSL }
     }
 }

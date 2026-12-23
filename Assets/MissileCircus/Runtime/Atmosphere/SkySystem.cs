@@ -14,7 +14,7 @@ namespace MissileCircus
         readonly RenderTexture baseNoise, detailNoise, weather, wave, trans, multi, skyView, cloudVol, air, dist;
         RenderTexture cur, curZ, outZ; readonly RenderTexture[] hist = new RenderTexture[2]; int flip; bool baked, historyValid; float scale = -1; int w, h;
         public Matrix4x4 CloudVolume { get; private set; } Matrix4x4 cloudVolInv; public float CloudSlice { get; private set; }
-        public Vector2Int CloudSize => new(w, h); public GraphicsBuffer stamps; public int stampCount;
+        public Vector2Int Size => new(w, h); public GraphicsBuffer stamps; public int stampCount;
 
         public SkySystem(CircusAssets a)
         {

@@ -10,3 +10,5 @@
 *.slnx
 .vs/
 .vscode/
+/Assets/MissileCircus/Generated/BuildInfo.json
+/Assets/MissileCircus/Generated/BuildInfo.json.meta

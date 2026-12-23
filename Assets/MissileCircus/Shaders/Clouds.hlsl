@@ -36,7 +36,7 @@ float MCCloudDensity(float3 p, float y, float4 w, float lod, float detailFade)
         float2 e = SAMPLE_TEXTURE3D_LOD(_MCNoiseDetail, s_trilinear_repeat_sampler, q / 410.0, lod).xy;
         float er = lerp(lerp(e.x, e.y, .35), 1 - e.x * .85, saturate((y - _MCCloudA.x) / 500) * 0.75); // wispy base, billowy tops
         if (lod < 0.5) er = lerp(er, 1 - SAMPLE_TEXTURE3D_LOD(_MCNoiseDetail, s_trilinear_repeat_sampler, q.yzx / 97.0, 0).x, 0.30 * saturate(detailFade * 4 - 3));
-        d = MCRemap(d, er * _MCCloudB.w * detailFade * (1 - d * 0.65), 1);
+        d = MCRemap(d, er * _MCCloudB.w * detailFade * (1 - d * 0.65) * (MC_CEL ? .55 : 1), 1);
     }
     return d * d * (3 - 2 * d) * 0.6 + d * 0.4;
 }

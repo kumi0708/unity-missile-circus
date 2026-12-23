@@ -16,7 +16,7 @@ namespace MissileCircus
         readonly GraphicsBuffer tracks, bursts, samples, chunks, stat, dispArgs, drawArgs; GraphicsBuffer puffs, keyA, keyB, valA, valB, table; NativeArray<Vector2Int> chunkCpu;
         readonly RenderTexture atlasA, atlasB, splat, vol; RenderTexture col, dep; bool atlasReady; int maxPuffs, w, h; float scale = .65f; readonly Vector4[] planes = new Vector4[6]; readonly Plane[] planeTmp = new Plane[6];
         public Matrix4x4 VolumeMatrix = Matrix4x4.identity; public Vector4 VolumeScale; public int LiveEstimate { get; private set; } public int ActiveTracks { get; private set; } public int DrawnPuffs { get; private set; } public int LivePuffs { get; private set; } public int DroppedPuffs { get; private set; } public int MaxPuffs => maxPuffs;
-        public float lodBias = 1; public Vector2Int Size => new(w, h); bool readPending;
+        public float lodBias = 1, rank = 2; public GraphicsBuffer Tracks => tracks; public GraphicsBuffer Samples => samples; public Vector2Int Size => new(w, h); bool readPending;
 
         public SmokeSystem(CircusAssets a, ShowData show)
         {
@@ -64,7 +64,7 @@ namespace MissileCircus
             int n = 0, live = 0, act = 0; var list = show.tracks;
             for (int i = 0; i < list.Count; i++)
             {
-                var k = list[i]; ref var g = ref k.gpu; if (t <= g.t0) { if (k.id >= 0 && g.t0 > t + 200) break; continue; } if (t < g.t1) act++; if (!k.smoke || t >= g.t1 + g.life) continue;
+                var k = list[i]; ref var g = ref k.gpu; if (t <= g.t0) { if (k.id >= 0 && g.t0 > t + 200) break; continue; } if (k.rank >= rank) continue; if (t < g.t1) act++; if (!k.smoke || t >= g.t1 + g.life) continue;
                 int a = Mathf.Max(0, (int)((t - g.life - g.t0) / g.step)), b = (int)((Mathf.Min(t, g.t1) - g.t0) / g.step); live += b - a; for (int c = a / Chunk; c <= b / Chunk && n < chunkCpu.Length; c++) chunkCpu[n++] = new Vector2Int(i, c * Chunk);
             }
             var bl = show.bursts; for (int i = 0; i < bl.Count; i++) { var b = bl[i]; if (t <= b.t0 || t >= b.t0 + b.life) continue; int cnt = (int)b.count; live += cnt; for (int c = 0; c * Chunk < cnt && n < chunkCpu.Length; c++) chunkCpu[n++] = new Vector2Int(i | int.MinValue, c * Chunk); }

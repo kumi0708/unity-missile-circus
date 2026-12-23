@@ -4,7 +4,7 @@
 #include "Packages/com.unity.render-pipelines.high-definition/Runtime/Material/BuiltinUtilities.hlsl"
 #include "Clouds.hlsl"
 CBUFFER_START(UnityPerMaterial)
-    float4 _HullColor, _AccentColor, _StripeColor, _DarkColor, _GlowColor, _HullP, _HullQ; // P: panel scale, wear, coat, thrust   Q: pilot, seed, glow boost, debug
+    float4 _HullColor, _AccentColor, _StripeColor, _DarkColor, _GlowColor, _HullP, _HullQ, _HullSec; float _HullCull; // P: panel scale, wear, coat, thrust   Q: pilot, seed, glow boost, debug
 CBUFFER_END
 float H21(float2 p) { return MCHash1(MCHashU(uint(int(p.x) + 4096) * 73856093u ^ uint(int(p.y) + 4096) * 19349663u)); }
 float VN(float2 p) { float2 i = floor(p), f = p - i; f = f * f * (3 - 2 * f); return lerp(lerp(H21(i), H21(i + float2(1, 0)), f.x), lerp(H21(i + float2(0, 1)), H21(i + 1), f.x), f.y); }
@@ -28,6 +28,7 @@ float3 Hemi(float3 n, float3 wp)
 void GetSurfaceAndBuiltinData(FragInputs input, float3 V, inout PositionInputs posInput, out SurfaceData s, out BuiltinData b)
 {
     int part = (int)(input.texCoord1.x + .5); float glow = input.texCoord1.y; float2 m = input.texCoord0.xy; float3 P = input.positionRWS, N = normalize(input.tangentToWorld[2]), n = N; float px = max(length(ddx(P)), length(ddy(P))) * .75 + 1e-6; float dist = length(P);
+    if (_HullQ.w > 5.5 && _HullQ.w < 6.5) { if (_HullSec.w < -.5 && dot(_HullSec.xyz, _HullSec.xyz) < .5) { if (TransformWorldToObject(P).x > .005) discard; } else if (dot(_HullSec.xyz, P) > _HullSec.w) discard; }
     float3 alb = _HullColor.rgb; float smooth = .62, metal = 0, coat = _HullP.z, ao = 1; float3 emis = 0; float scale = _HullP.x, wear = _HullP.y; float id, edge; float ln = Panels(m + _HullQ.y, scale, px, id, edge); float grime = Fbm2(float2(m.x * 1.7, m.y * .35) / scale + 31 * id); float micro = Fbm2(m * 9 / scale);
     float near = saturate(1.4 - px * 90 / scale);
     if (part == 0) { alb *= lerp(.93, 1.05, id); smooth = lerp(.58, .72, frac(id * 7.7)); if (id > .90) { alb *= .80; smooth -= .08; } }
@@ -62,7 +63,7 @@ void GetSurfaceAndBuiltinData(FragInputs input, float3 V, inout PositionInputs p
         float3 sun = _MCSunLocal.rgb * .30, amb = MCAmbientSky() * .62 + _MCSunLocal.rgb * .02; float3 c = base * (amb * lerp(.62, 1, mid) + sun * lit); float3 h = normalize(L + Vn); float sp = step(part == 4 ? .985 : .992, dot(N, h)) * (part == 2 ? .3 : 1); c += sun * sp * .55 * occ; float rim = step(.70, 1 - saturate(dot(N, Vn))) * smoothstep(-.1, .3, nl + .25); c += (sun * .22 + amb * .25) * rim * base;
         emis = part == 6 ? emis * .8 : c; alb = 0; metal = 0; coat = 0; smooth = 0; ao = 1; n = N;
     }
-    if (_HullQ.w > .5) { alb = 0; metal = 0; smooth = 0; coat = 0; n = N; float3 c = N * .5 + .5; if (_HullQ.w > 1.5) c = float3(frac(m), .2); if (_HullQ.w > 2.5) { float h = part * .137; c = .5 + .5 * cos(6.2832 * (h + float3(0, .33, .67))); } if (_HullQ.w > 3.5) c = lerp(float3(.03, .05, .08), float3(1, .7, .25), ln) + edge / scale * .4; emis = c * c * 2.2; }
+    if (_HullQ.w > .5) { alb = 0; metal = 0; smooth = 0; coat = 0; n = N; float3 c = N * .5 + .5; if (_HullQ.w > 1.5) c = float3(frac(m), .2); if (_HullQ.w > 2.5) { float h = part * .137; c = .5 + .5 * cos(6.2832 * (h + float3(0, .33, .67))); } if (_HullQ.w > 3.5) c = lerp(float3(.03, .05, .08), float3(1, .7, .25), ln) + edge / scale * .4; if (_HullQ.w > 4.5) c = float3(1, .72, .38); if (_HullQ.w > 5.5) c = dot(N, V) < 0 ? float3(1, .36, .16) : float3(.24, .28, .34) * (.5 + .5 * abs(dot(N, V))); if (_HullQ.w > 6.5) { float q = frac(_HullQ.w); c = (q < .05 ? float3(.35, 1, .45) : q < .15 ? float3(1, .8, .25) : float3(1, .32, .25)) * (.35 + .65 * abs(dot(N, V))); } emis = c * c * 2.2; }
     ZERO_INITIALIZE(SurfaceData, s); s.materialFeatures = MATERIALFEATUREFLAGS_LIT_STANDARD; if (coat > .01) s.materialFeatures |= MATERIALFEATUREFLAGS_LIT_CLEAR_COAT;
     // specular antialiasing from geometric curvature
     float3 dnx = ddx(N), dny = ddy(N); float var = min(.5 * (dot(dnx, dnx) + dot(dny, dny)), .18); float rough = PerceptualSmoothnessToRoughness(saturate(smooth)); smooth = RoughnessToPerceptualSmoothness(sqrt(saturate(rough * rough + var)));

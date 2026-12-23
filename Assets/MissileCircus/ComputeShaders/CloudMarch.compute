@@ -16,13 +16,14 @@ float3 RayDir(float2 uv) { return normalize(ComputeWorldSpacePosition(uv, 1e-7, 
     float3 S = 0; float T = 1, wd = 0, ws = 0;
     if (tEnd > 0)
     {
-        float cosT = dot(dir, sun), sig = _MCCloudB.z; float3 amb = MCAmbientSky(); float q = _MCCloudC.w; int N = (int)(128 * q); float k = 0.021 / q;
+        float cosT = dot(dir, sun), sig = _MCCloudB.z * (MC_CEL ? 5 : 1); float3 amb = MCAmbientSky(); float q = _MCCloudC.w; int N = (int)(128 * q); float k = 0.021 / q;
         float dt = max(14 / q, t * k), stride = 0, fine = 0; t += dt * jit;
         [loop] for (int i = 0; i < N && t < tEnd; i++)
         {
             float3 p = cam + dir * t; float y = MCAltitude(p); dt = clamp(t * k, 14 / q, 1500); if (y > ceil && dir.y > 0) break; if (y < base - 40 && dir.y < 0) break;
             float lod = clamp(log2(max(t, 1) / 6000), 0, 4); float4 w = MCWeather(p.xz, lod); float clear = MCClearance(y, w); if (clear > 0 && t > fine) { stride = max(dt * .8, clear); t += stride; continue; }
-            if (stride > dt * 1.6) { fine = t; t -= stride - dt * (.3 + jit); stride = 0; continue; } // overshot into a cloud: walk the last stride again finely
+            // Entering a cloud: walk the last stride again finely, from a jittered start. Without the jitter the strides converge on the surface and every pixel samples the same shells (visible as contour lines).
+            if (stride > 0) { fine = t; t -= stride - dt * jit; stride = 0; continue; }
             float fade = saturate(1.2 - t / 14000); float d = MCCloudDensity(p, y, w, lod > .8 ? 1 : 0, fade);
             if (d > .002)
             {
@@ -32,7 +33,7 @@ float3 RayDir(float2 uv) { return normalize(ComputeWorldSpacePosition(uv, 1e-7, 
                 float3 st = MCSunT(MCAtmoKm(y), sun.y) * _MCSunRad.rgb; float ph = MCCloudPhase(cosT, od);
                 float below; MCProfile(y, w, below); float ao = lerp(.45, 1, exp(-below * .0036)) * lerp(.55, 1, saturate((y - base) / 500));
                 float3 bounce = st * saturate(sun.y + .12) * .05; float3 li = st * ph * 2.1 + (amb * .62 + bounce) * ao * lerp(1.12, .62, saturate(d * 1.15));
-                if (MC_CEL) { float lit = exp(-od * .42) * lerp(.85, 1.15, saturate(cosT * .5 + .5)); float a = saturate(1 - below / 700); float3 hi = st * .115 + amb * .24, mid = st * .058 + amb * .30, lo = st * .018 + amb * .27; li = MCToon3(lit * .75 + a * .22, lo, mid, hi, .05); }
+                if (MC_CEL) { float lit = exp(-od * .075) * lerp(.9, 1.1, saturate(cosT * .5 + .5)); float a = saturate(1 - below / 700); float3 hi = st * .165 + amb * .26, mid = st * .075 + amb * .33, lo = st * .018 + amb * .31; li = MCToon3(lit * .95 + a * .12, lo, mid, hi, .035); }
                 for (int l = 0; l < (int)_MCFocus.w; l++) { float3 dl = _MCLightPos[l].xyz - p; float r2 = dot(dl, dl), rr = _MCLightPos[l].w; li += _MCLightCol[l].rgb * exp(-sqrt(r2) * .0045) / (r2 + rr * rr) * .16; }
                 float a = 1 - exp(-se * dt); S += T * li * a; ws += T * a; wd += T * a * t; T *= 1 - a; if (T < .012) { T = 0; break; }
             }
