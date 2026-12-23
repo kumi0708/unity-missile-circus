@@ -66,12 +66,15 @@ namespace MissileCircus
             K(180, -8.5f, 152, -2.3f, haze:.010f, cover:.9f, towers:.6f, cirrus:0, stars:.9f, bloom:.30f, vig:.40f),
         };
 
+        /// 1 for soot and exhaust, up to 1.5 for the bright display smoke of the drawing chapters.
+        public static float SmokeAmbient(float t) => 1 + .5f * Mathf.SmoothStep(0, 1, (t - 77) / 3) * (1 - Mathf.SmoothStep(0, 1, (t - 146) / 6));
+
         public static LookKey At(float t)
         {
             int i = 0; while (i < Keys.Length - 2 && t >= Keys[i + 1].time) i++;
-            if (Keys[i + 1].cut) return Keys[i];
+            if (Keys[i + 1].cut) { var held = Keys[i]; held.time = t; return held; }
             float x = Mathf.Clamp01((t - Keys[i].time) / Mathf.Max(1e-4f, Keys[i + 1].time - Keys[i].time));
-            return LookKey.Lerp(Keys[i], Keys[i + 1], x * x * (3 - 2 * x));
+            var k = LookKey.Lerp(Keys[i], Keys[i + 1], x * x * (3 - 2 * x)); k.time = t; return k;
         }
 
         public static Vector3 SunDirection(in LookKey k)

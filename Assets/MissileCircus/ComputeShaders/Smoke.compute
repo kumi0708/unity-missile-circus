@@ -34,8 +34,9 @@ void Emit(float3 pos, float r, float3 stretch, float rot, float alpha, uint fram
     float ext = r + length(stretch); [loop] for (int i = 0; i < 6; i++) if (dot(_Frustum[i], float4(pos, 1)) < -ext * 1.45) return;
     float3 d = pos - cam; float t = length(d), z = dot(d, _CamFwd.xyz); float px = r * _PixK / max(t, 1); if (px < .35 || alpha < .004) return; alpha *= saturate((t - .6) / (2 + r * .55)); if (alpha < .004) return;
     // lighting, once per particle
-    float y = pos.y; float3 st = MCSunT(MCAtmoKm(y), _MCSunDir.y) * _MCSunRad.rgb; float od = MCSmokeOD(pos - _MCSunDir.xyz * r * .2), oc = MCCloudOD(pos); float vis = (exp(-od) * .8 + exp(-od * .22) * .2) * (exp(-oc) * .85 + exp(-oc * .15) * .15);
-    float3 sun = st * vis * albedo * _MCSmokeP.y; float3 amb = MCAmbientSky(); float3 deck = st * saturate(_MCSunDir.y + .15) * .10 * exp(-oc * .3); amb = (amb * lerp(.5, 1, exp(-od * .5)) + deck) * albedo * _MCSmokeP.x;
+    float y = pos.y; float3 st = MCSunT(MCAtmoKm(y), _MCSunDir.y) * _MCSunRad.rgb; float od = MCSmokeOD(pos - _MCSunDir.xyz * r * .2), oc = MCCloudOD(pos); float ms = lerp(.24, .44, saturate(_MCSmokeP.x * 2 - 2)); // white display smoke is nearly pure scattering: light wanders deep into it, tinted by its dye once per bounce
+    float vis = (exp(-od) * (1 - ms) + exp(-od * .16) * ms) * (exp(-oc) * .85 + exp(-oc * .15) * .15);
+    float3 sun = st * vis * albedo * _MCSmokeP.y; float3 amb = MCAmbientSky(); float3 deck = st * saturate(_MCSunDir.y + .15) * .10 * exp(-oc * .3); amb = (amb * lerp(.62, 1, exp(-od * .5)) + deck) * albedo * _MCSmokeP.x;
     float3 lc = 0, ld = 1e-4; for (int l = 0; l < (int)_MCFocus.w; l++) { float3 dl = _MCLightPos[l].xyz - pos; float r2 = dot(dl, dl), rr = _MCLightPos[l].w; float3 c = _MCLightCol[l].rgb * exp(-sqrt(r2) * .003) / (r2 + rr * rr); lc += c; ld += dl / sqrt(r2 + 1) * dot(c, .333); }
     uint idx; InterlockedAdd(_Stat[0], 1, idx); if (idx >= (uint)_MaxPuffs) { InterlockedAdd(_Stat[2], 1); return; }
     Puff p; p.pos = pos; p.radius = r; p.stretch = stretch; p.rot = rot; p.alpha = alpha; p.frame = frame; p.sun = PackRGB(sun); p.amb = PackRGB(amb); p.loc = PackRGB(lc * albedo); p.emis = PackRGB(emis); p.locDir = PackDir(normalize(ld)); p.erode = erode; _Puffs[idx] = p;
