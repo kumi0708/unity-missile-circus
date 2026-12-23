@@ -16,7 +16,7 @@
 | 7 FILM / EXPLORE / STUDIO | Done | [FILM](Images/70_ui_film.jpg)、[EXPLORE](Images/71_ui_explore.jpg)、[STUDIO](Images/72_ui_studio.jpg) |
 | 8 設定、写真、日英、入力 | Done | [写真モード](Images/74_ui_photo.jpg)。Player内の自己テスト50項目 |
 | 9 最適化、長時間、比較 | Partial | [TECHNIQUES](TECHNIQUES.md) の実測、[COMPARISON_WEB](COMPARISON_WEB.md) |
-| 10 配布と公開 | Partial | `Scripts/package.ps1` |
+| 10 配布と公開 | Done | [Release v1.0.0](https://github.com/kumi0708/unity-missile-circus/releases/tag/v1.0.0)。公開されたZIPをダウンロードし、SHA256の一致を確認 |
 
 ## 検証の結果
 
@@ -30,6 +30,8 @@
 | 全編の書き出し | 10,800コマ、180秒、1080p60、音声つき。カットの直後のコマも画像で確認 |
 | 画面サイズ | 1280×720、1920×1080、2560×1440、3840×2160、3440×1440で、重なりとはみ出しがないことを画像で確認 |
 | 8K写真 | GeForce RTX 2060 6GBで保存できることを確認 |
+| 新しくcloneした環境 | READMEの手順だけで、セットアップ(約8分)とビルド(約14分)が完了。77秒の画面も同じ |
+| 公開されたリポジトリ | 全ファイルが手元と一致。文書の相対リンクと画像に欠けなし |
 | 毎フレームのメモリ確保 | Developmentビルドで536バイト(計測の記録処理を含む) |
 
 品質の自己評価と改善の記録は [QUALITY_REVIEW](QUALITY_REVIEW.md) にあります。
@@ -58,7 +60,6 @@
 | 実物のゲームパッド | Partial | 仮想の機器を使った自己テストは合格。実物では未確認 |
 | 性能の計測 | Partial | 画質「高」の1080pは計測済み。ほかの画質と解像度は計測中 |
 | 30分の連続動作 | Not started | `--demo-soak` で確認する予定 |
-| 新しくcloneした環境でのビルド | Not started | 開発中のフォルダではスクリプトだけでビルドできている |
 | VRAM使用量 | N/A | Releaseビルドでは、Unityの公開APIから取得できない |
 | IL2CPP | Not started | 部品が入っていないためMonoでビルド |
 | Unreal Engine 5との比較 | N/A | 計測していない |
