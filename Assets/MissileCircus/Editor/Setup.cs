@@ -112,6 +112,7 @@ namespace MissileCircus.Editor
             lib.thumbnails = All<Texture2D>("t:Texture2D").Where(t => t.name.StartsWith("thumb_")).ToArray();
             lib.theme = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(Root + "/Settings/MissileCircus.tss");
             lib.style = AssetDatabase.LoadAssetAtPath<StyleSheet>(Root + "/Settings/Circus.uss");
+            if (!System.IO.File.Exists(Build.InfoPath)) Build.WriteInfo(false);
             lib.buildInfo = AssetDatabase.LoadAssetAtPath<TextAsset>(Root + "/Generated/BuildInfo.json");
             EditorUtility.SetDirty(lib);
             AssetDatabase.SaveAssetIfDirty(lib);

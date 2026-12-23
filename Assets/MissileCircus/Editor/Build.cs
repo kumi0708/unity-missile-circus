@@ -84,6 +84,8 @@ namespace MissileCircus.Editor
             };
             Directory.CreateDirectory(Path.GetDirectoryName(InfoPath));
             File.WriteAllText(InfoPath, JsonUtility.ToJson(info, true));
+            // The file is not in the repository, so its identity is fixed here: a random one would change the asset library and mark every fresh clone as modified.
+            if (!File.Exists(InfoPath + ".meta")) File.WriteAllText(InfoPath + ".meta", "fileFormatVersion: 2\nguid: 2b388a551128d2a43b12216914774289\nTextScriptImporter:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n");
             AssetDatabase.ImportAsset(InfoPath);
         }
     }
