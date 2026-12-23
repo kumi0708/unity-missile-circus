@@ -13,7 +13,7 @@ Aircraft, clouds, smoke, sea, music and even the parts of the interface are comp
 - **Stop and walk** — freeze any moment and move into a cloud or next to an aircraft
 - **Two styles** — switch between the realistic "Cinematic" and the outlined "Cel" while it plays
 
-**[Download for Windows]({{RELEASE_URL}})** — unpack it and open `MissileCircus.exe`.
+**[Download for Windows](https://github.com/kumi0708/unity-missile-circus/releases/latest)** — unpack it and open `MissileCircus.exe`. The same page has the whole film as a video (MP4, 1080p60).
 
 > The aircraft and projectiles are fictional and made for this film. Trails are drawn with the maths of curves. Nothing here reproduces the guidance or performance of real weapons.
 
@@ -56,7 +56,7 @@ The intention behind each cut is in the [storyboard](Docs/STORYBOARD.md) (Japane
 *STUDIO: remove layers of the picture and inspect how things are made*
 
 ![Photo mode](Docs/Images/74_ui_photo_en.jpg)
-*Photo mode: change the field of view, roll and exposure, and save at up to 4K*
+*Photo mode: change the field of view, roll and exposure, and save at up to 8K (7680×4320)*
 
 The top left corner always shows the measured frame rate, the Unity version, the graphics API, the quality and the resolution. Click it to open build information, the running environment and the architecture of the app.
 
@@ -98,13 +98,24 @@ A gamepad works as well. The interface is available in Japanese and English.
 - Tested on: GeForce RTX 2060 6 GB, Core i7-9750H, 16 GB of memory, Windows 11
 - No network connection needed
 
+Version 1.0.0. The SHA256 of the ZIP is `4d2d3a6ff3257ed19caaf4bbf9f21f6e7c1d3fc68ed6aeff11069720c7e6178e`. The program is not signed, so Windows may ask before it starts.
+
 **Please note** The film contains flashing lights and fast camera movement. "Calm mode" in the settings softens both.
 
 ## Performance
 
 ![Frame time by chapter](Docs/Images/80_performance_en.svg)
 
-{{PERF_TABLE}}
+<!-- n:perfshort_en -->
+
+| Quality | Resolution | Style | API | Avg fps | p95 ms | 1% low fps | GPU ms | Other load |
+|---|---|---|---|---:|---:|---:|---:|---:|
+| High | 1920×1080 | Cinematic | D3D12 | 111.2 | 12.76 | 52.9 | 7.53 | 4.0 |
+
+GeForce RTX 2060, Core i7-9750H, Windows 11. The whole 180 s film at normal speed; rows with several runs show the median. "Other load" is the largest number of processor cores that other programs used during a run. Rows with a high value are slower than they would be on an idle PC.
+
+Not measured yet (N/A): Medium quality, Low quality, Ultra quality, 2560×1440, 3840×2160, Cel, Direct3D 11.
+<!-- /n -->
 
 The method and all conditions are in [section 15 of Techniques](Docs/TECHNIQUES.en.md#15-performance).
 
@@ -124,7 +135,7 @@ The method and all conditions are in [section 15 of Techniques](Docs/TECHNIQUES.
 | Interface | UI Toolkit, built entirely in C# |
 
 ![How an aircraft is made](Docs/Images/30_craft_build.jpg)
-*Making of an aircraft: section, wireframe, normals, parts, panels, LOD and the finished craft*
+*Making of an aircraft: section, wireframe, normals, UV, parts, panels, LOD and the finished craft*
 
 ![Layers of the composition](Docs/Images/50_smoke_layers.jpg)
 *Layers of the picture: aircraft, clouds, smoke and light*
@@ -136,9 +147,24 @@ The method and all conditions are in [section 15 of Techniques](Docs/TECHNIQUES.
 
 This work started from [itano-circus](https://github.com/kumi0708/itano-circus), a WebGL piece published by the same author, and was rebuilt for Unity from scratch. No code or assets were carried over.
 
-{{WEB_SUMMARY}}
+<!-- n:web_en -->
 
-Conditions and differences in counting are in the [comparison record](Docs/COMPARISON_WEB.md) (Japanese). There is no Unreal Engine 5 version, so those values are N/A.
+| 1920×1080, 44 seconds | Web version (realistic) | Unity version (Cinematic, High) |
+|---|---:|---:|
+| Average fps (frame interval) | 319.1 | 95.9 |
+| Average fps (waiting until each frame is complete) | 148.3 | N/A |
+| 1% low fps | 39.7 | 51.1 |
+| p95 ms | 7.00 | 14.17 |
+| GPU ms | 2.76 | 9.53 |
+| Smoke puffs drawn (peak) | 52,630 | 75,690 |
+| Length | 44 s | 180 s |
+| Clouds and smoke | smoke always in front | sorted by depth, casting shadows on each other |
+| Sound | none | music and effects |
+
+<!-- /n -->
+The web version is faster. The Unity version draws clouds and smoke in finer detail and computes the shadows they cast on each other, so each frame takes the GPU longer.
+
+Conditions and differences in counting are in the [comparison record](Docs/COMPARISON_WEB.md) (Japanese). Nothing was measured in Unreal Engine 5, so those values are N/A.
 
 ## Build it yourself
 

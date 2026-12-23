@@ -1,53 +1,76 @@
 # IMPLEMENTATION STATUS
 
-最終更新: 2026-12-23。再開時は MASTER_SPEC.md と本書を最初に読むこと。
+最終更新: 2026-12-24。再開するときは [MASTER_SPEC.md](../MASTER_SPEC.md) と本書を最初に読んでください。
 
-## 進捗
+## フェーズの状態
 
-| Phase | 状態 | 内容 |
+| Phase | 状態 | 完了の根拠 |
 |---:|---|---|
-| 0 | Partial | 環境調査とAPI確認のみ完了。manifest / ProjectVersion / .gitignore を配置。Unityは本プロジェクトで未起動、パッケージ解決・doctor.ps1・最小Playerビルドは未実施 |
-| 1–10 | Not started | コード、描画画像、ビルド、計測値、リリースは存在しない |
+| 0 環境とプロジェクト | Done | `Scripts/doctor.ps1`、`setup.ps1`、`build.ps1`。実GPUのPlayerで描画を確認 |
+| 1 時刻評価、カメラ、撮影 | Done | [DemoClock](../Assets/MissileCircus/Runtime/Core/DemoClock.cs)、[CameraRig](../Assets/MissileCircus/Runtime/Cameras/CameraRig.cs)、[CaptureService](../Assets/MissileCircus/Runtime/Rendering/CaptureService.cs)。[同時刻の比較](Images/41_time_control.jpg) |
+| 2 機体、材質、雲海 | Done | [5種類の機体](Images/31_crafts.jpg)、[接写](Images/32_craft_close.jpg)、[4方向からの雲](Images/61_clouds.jpg) |
+| 3 軌跡、GPU煙、光、爆発 | Done | [合成の各層](Images/50_smoke_layers.jpg)、[爆発](Images/51_burst.jpg) |
+| 4 雲と煙の統合、セル画調 | Done | [同時刻、同視点の2つの画風](Images/20_styles.jpg) |
+| 5 180秒の演出 | Done | 7章39カット。[STORYBOARD](STORYBOARD.md)、[7章の画面](Images/03_chapters.jpg)、公式映像 |
+| 6 音楽と効果音 | Done | 起動時に合成。ピーク、クリップ、同期はテストと計測で確認 |
+| 7 FILM / EXPLORE / STUDIO | Done | [FILM](Images/70_ui_film.jpg)、[EXPLORE](Images/71_ui_explore.jpg)、[STUDIO](Images/72_ui_studio.jpg) |
+| 8 設定、写真、日英、入力 | Done | [写真モード](Images/74_ui_photo.jpg)。Player内の自己テスト50項目 |
+| 9 最適化、長時間、比較 | Partial | [TECHNIQUES](TECHNIQUES.md) の実測、[COMPARISON_WEB](COMPARISON_WEB.md) |
+| 10 配布と公開 | Partial | `Scripts/package.ps1` |
 
-## 確認済みの環境
+## 検証の結果
 
-- Unity 6000.6.9f1、Unity CLI 1.0.1、同梱 HDRP / Core RP 17.6.0
-- Windows向けPlayerはMonoのみ(IL2CPPのVariationなし)
-- RTX 2060 6GB(driver 621.47)、i7-9750H、RAM 15.8GB、空き C: 50GB / D: 164GB
-- git / python / node あり。gh と ffmpeg はPATHに見つからない
-- github.com/kumi0708/unity-missile-circus は未認証APIで404(未作成、または非公開)
-- git credential helper は manager。Unity CLI に `unity vcs` と `projects create --vcs github` がある(GitHub用途のhelpは未確認)
+コミット `8c4ec3d` のビルドで確認した結果です。
 
-## 確認済みのAPI(HDRP 17.6.0のソースを参照)
+| 確認 | 結果 |
+|---|---|
+| EditModeテスト | 85件すべて合格 |
+| PlayModeテスト | 9件すべて合格 |
+| 実機の自己テスト(Release) | 50項目すべて合格 |
+| 全編の書き出し | 10,800コマ、180秒、1080p60、音声つき。カットの直後のコマも画像で確認 |
+| 画面サイズ | 1280×720、1920×1080、2560×1440、3840×2160、3440×1440で、重なりとはみ出しがないことを画像で確認 |
+| 8K写真 | GeForce RTX 2060 6GBで保存できることを確認 |
+| 毎フレームのメモリ確保 | Developmentビルドで536バイト(計測の記録処理を含む) |
 
-- `HDRenderPipelineAsset.currentPlatformRenderPipelineSettings` は get/set とも public
-- CustomPassInjectionPoint: BeforeRendering / AfterOpaqueDepthAndNormal / AfterOpaqueColor / AfterOpaqueAndSky / BeforePreRefraction / BeforeTransparent / BeforePostProcess / AfterPostProcess
-- `CustomPassContext` から color / depth / normal / motion vector の各バッファを取得できる
-- `HDCamera.GetOrCreate(camera).Reset()` でTAA等の履歴を破棄できる(カット・シーク用)
-- `SkyRenderer` / `SkySettings` は継承可能。GradientSky が最小の実例
-- `GPUSort` は public だがバイトニック方式で、要素数をCPU側で渡す
+品質の自己評価と改善の記録は [QUALITY_REVIEW](QUALITY_REVIEW.md) にあります。
 
-## 設計方針(未実装・未検証)
+## 環境
 
-1. **時刻評価**: 全状態を demoTime から計算。軌跡は生存区間だけを約30Hzで保持し、煙は (trackId, k) からGPUで導出する。
-2. **雲と煙の統合**: 雲をレイマーチし、累積散乱 S(z) と透過率 T(z) を奥行き別に保存。奥から順に描く煙粒子は premultiplied で `a*S(z) + T(z)*a*L` を出力し、前後関係を合わせる。
-3. **煙**: チャンク単位の展開→カリング/LOD→深度ソート→Indirect描画。起動時に生成する6方向ライティングアトラスと、太陽方向の低解像度遮蔽ボリュームで陰影を付ける。
-4. **TAA対策**: 煙・雲の代表深度からモーションベクトルを書き込む。
-5. **大気**: 透過率/多重散乱/スカイビューLUTを自作し、独自SkyRendererで環境光にも反映。上昇章はカメラ高度の関数で演出する。
-6. **セル画調**: 同じ状態を使い、専用材質と深度・法線アウトラインで描く。
-7. **音**: C#で合成したWAVをEditorで生成する。
-8. **UI**: UI Toolkitをコード生成。日本語はOSフォントを動的に参照する。
-9. **反復速度**: `-batchmode` の常駐Editorがコマンドファイルを監視し、再読込・撮影・ビルドを行う。完成判定は実GPUのPlayerで行う。
+- Windows 11、NVIDIA GeForce RTX 2060 6GB(ノート用、driver 621.47)、Core i7-9750H、RAM 16GB
+- Unity 6000.6.9f1、HDRP / Core RP 17.6.0、Unity CLI 1.0.1、スクリプトはMono
+- 詳細は `Scripts/doctor.ps1` が `Reports/environment.json` に書き出します
 
-## 次の作業
+## 仕様との違いと、その理由
 
-1. Editor/Setup.cs(HDRPアセット、Player設定、Scene生成)と Scripts/doctor.ps1、setup.ps1、build.ps1 を作る。
-2. Unityを初回起動してパッケージを解決し、packages-lock.json を確定する。
-3. 最小Playerをビルドして実GPUで起動し、PNGを1枚保存する(Phase 0のゲート)。
-4. 常駐Editorの撮影ループを作り、Phase 1へ進む。
-5. 公開時のリポジトリ作成手段(Unity CLIのvcs、またはユーザーによる作成)を決める。
+| 項目 | 実装 | 理由 |
+|---|---|---|
+| 音声 | WAVを同梱せず、起動時にBurstで合成 | 配布物を小さく保ち、生成の過程をそのまま動かすため。再生を先に押したときは、合成の完了を待って始まる |
+| 雲、煙、光 | HDRPの体積雲とVFX Graphを使わず、Custom PassとComputeで自作 | 雲と煙の前後関係、同じ時刻への復帰、任意時刻からの評価を両立するため |
+| Scripting Backend | Mono | 導入済みのUnityにWindows用IL2CPPが含まれていないため |
+| 日本語の書体 | OSの書体を参照 | 外部のフォントを同梱しない方針のため |
 
-## 運用メモ
+## 未達と既知の制約
 
-- MCPツールは使わない(仕様 第2章)。冒頭に進捗表示用のMCPツールを1回だけ呼んだ。以後は不使用。
-- Libraryなど巨大フォルダの再帰走査は遅い。独立した処理は並列で実行する。
+| 項目 | 状態 | 内容 |
+|---|---|---|
+| 音の聴感 | Partial | 振幅、クリップ、同期、章ごとの音量は計測済み。AIは音を聴けないため、音楽としての評価は未確認 |
+| ほかのGPU | Not started | 確認したのはGeForce RTX 2060 6GBの1台だけ |
+| 実物のゲームパッド | Partial | 仮想の機器を使った自己テストは合格。実物では未確認 |
+| 性能の計測 | Partial | 画質「高」の1080pは計測済み。ほかの画質と解像度は計測中 |
+| 30分の連続動作 | Not started | `--demo-soak` で確認する予定 |
+| 新しくcloneした環境でのビルド | Not started | 開発中のフォルダではスクリプトだけでビルドできている |
+| VRAM使用量 | N/A | Releaseビルドでは、Unityの公開APIから取得できない |
+| IL2CPP | Not started | 部品が入っていないためMonoでビルド |
+| Unreal Engine 5との比較 | N/A | 計測していない |
+
+## 作業の再開
+
+1. `Scripts/doctor.ps1` で環境を確認します。
+2. 開発中は `bash Scripts/dev.sh start` でバッチ動作のUnityを常駐させ、`dev.sh refresh`、`dev.sh call "Preview.Shot|t=77 w=1280 h=720"`、`dev.sh build Release` を使います。終了は `dev.sh quit` です。
+3. 完成の判定は、必ずビルドしたPlayerの画像と計測で行います。
+
+## 運用の記録
+
+- 開発の手順と画面操作は、コマンドラインとEditor APIだけで行いました。
+- MCPツールは使っていません。例外は、着手時に進捗表示用のものを1回呼んだことです。その後は使っていません。
+- 外部のモデル、画像、音源、アニメーションは使っていません。`Validation.ValidateProject` が毎回検査します。

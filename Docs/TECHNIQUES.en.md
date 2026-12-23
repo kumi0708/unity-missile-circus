@@ -77,13 +77,13 @@ public void Many(int high, Action<int, float> f, float ultra = 1.85f)
 
 - The orientation along a curve comes from a frame that is carried along with minimal rotation. A cross product with the world's up direction would flip wherever the curve is close to vertical.
 
-**Result** The film contains {{TRACKS_ALL}} trails in total, {{TRACKS_HIGH}} of them at High quality. [Continuity](../Assets/MissileCircus/Editor/Continuity.cs) scans the whole film for sudden bends and flips of aircraft, trails and cameras. It found orientation flips in early versions, which are now gone.
+**Result** The film contains 4,285 trails in total, 2,414 of them at High quality. [Continuity](../Assets/MissileCircus/Editor/Continuity.cs) scans the whole film for sudden bends and flips of aircraft, trails and cameras. It found orientation flips in early versions, which are now gone.
 
 ---
 
 ## 3. Aircraft shapes
 
-![Section, wireframe, normals, parts, panels, LOD and the finished craft](Images/30_craft_build.jpg)
+![Section, wireframe, normals, UV, parts, panels, LOD and the finished craft](Images/30_craft_build.jpg)
 *Inspection views of STUDIO: the same craft from the same viewpoint*
 
 **Problem** The aircraft have to hold up in close-ups, without any external model.
@@ -215,11 +215,11 @@ flowchart LR
 - **Light** — The picture of a puff is baked at start-up: 32 small volumes of 96³ smoke, each lit from six directions. They are mixed according to the direction of the sun and the explosions, which makes a flat card look solid.
 
 ![Age of the smoke shown as colour](Images/52_smoke_age.jpg)
-*The "Smoke age" view of STUDIO. Colours run from young to old*
+*The "Smoke age" view of STUDIO. From young to old: red, purple, blue, green*
 
 **Display smoke** The knots around 100 s looked dull on their shaded side. Smoke without soot scatters light rather than absorbing it. In these chapters the share of light that reaches deep inside was raised from 24% to 44%, which restored the whites and the colours.
 
-**Result** At High quality, up to {{LIVE_MAX}} puffs are alive and up to {{DRAWN_MAX}} are drawn.
+**Result** At High quality, up to <!-- n:live_max -->255,720<!-- /n --> puffs are alive and up to <!-- n:drawn_max -->75,713<!-- /n --> are drawn.
 
 **Limits** Puffs are cards, so slowly passing through smoke can reveal how they overlap. Puffs close to the eye fade out to soften this.
 
@@ -306,7 +306,7 @@ Outlines use the curvature of depth rather than its difference. A difference wou
 - [AudioDirector](../Assets/MissileCircus/Runtime/Audio/AudioDirector.cs) plays it on the audio thread. The read position follows the show clock, so changing the speed changes the pitch like a tape, and reverse play sounds backwards.
 - In free view, aircraft, projectiles and explosions are mixed live according to distance and speed.
 
-**Result** Synthesis takes about 7–9 seconds at start-up and runs alongside rendering. The peak is 0.890, with no clipped samples. The largest offset between sound and picture during the measurements was {{AUDIO_SYNC}} ms.
+**Result** Synthesis takes about 7–9 seconds at start-up and runs alongside rendering. The peak is 0.890, with no clipped samples. The largest offset between sound and picture during the measurements was <!-- n:audio_sync -->25.3<!-- /n --> ms.
 
 ---
 
@@ -350,14 +350,27 @@ The Unity Editor window was never operated by hand.
 | Build | [build.ps1](../Scripts/build.ps1) calls `BuildPipeline` |
 | Tests | [test.ps1](../Scripts/test.ps1) runs EditMode, PlayMode and the self test inside the player. Zero tests count as a failure |
 | Captures | Given a JSON plan, the player saves pictures while changing time, viewpoint and style. Black images, magenta and NaN count as failures |
+| Film | [film.ps1](../Scripts/film.ps1) draws and stores the whole film frame by frame and joins it with the sound as MP4 |
+| Pictures of the documents | [docs-images.ps1](../Scripts/docs-images.ps1) tiles the captures and writes the times on them. No retouching |
 | Release | [package.ps1](../Scripts/package.ps1) makes the ZIP and its SHA256, unpacks it elsewhere and checks that it starts |
 
 Every capture comes with a JSON file that records the time, camera, quality, GPU, internal resolutions and commit.
+
+While the film is exported, the clock follows the frame number instead of real time. However many milliseconds a frame takes, none is dropped and nothing drifts. After each cut, 12 frames are drawn before the first one is kept, so that the temporal averages of clouds and smoke have settled.
+
+```csharp
+FilmTime = start + i / (double)fps;            // CircusApp follows with clock.Seek(FilmTime)
+if (app.world.shotIndex != shot) { /* wait for 12 frames */ }
+AsyncGPUReadback.Request(rt, 0, TextureFormat.RGBA32, r => { /* JPEG on a worker thread */ });
+```
+
+Nothing else was needed for recording, because every state is computed from the time (chapter 1).
 
 **Traps**
 
 - In a batch-mode Editor, `WaitForEndOfFrame` never returns. The PlayMode tests hung until they got their own way of waiting.
 - One test that photographed every chapter took the same picture of the opening each time, and still passed. Looking at the images revealed it. The test now checks the camera position as well.
+- Watching the exported film frame by frame showed that the first frame after a cut was heavily smeared and lit from the wrong side. The renderer was never told about the cut, so it took the jump between two viewpoints for fast motion. Stills could not reveal it. A test now checks every cut of the 39 shots ([before and after](QUALITY_REVIEW.md#第5回-通しの映像画面サイズ性能), in Japanese).
 - With several players running at once, windows in the background discarded input and the self test failed. During the self test only, input is now accepted regardless of focus.
 
 ---
@@ -367,14 +380,40 @@ Every capture comes with a JSON file that records the time, camera, quality, GPU
 ![Frame time by chapter](Images/80_performance_en.svg)
 *GeForce RTX 2060, 1920×1080, High quality. Conditions are listed in the table below*
 
-{{PERF_TABLE}}
+<!-- n:perf_en -->
+
+| Quality | Resolution | Style | API | Runs | Avg fps | Avg ms | p95 ms | p99 ms | 1% low fps | GPU ms | CPU ms | Other load |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| High | 1920×1080 | Cinematic | D3D12 | 2 | 111.2 | 9.02 | 12.76 | 16.25 | 52.9 | 7.53 | 3.68 | 4.0 |
+
+GeForce RTX 2060, Core i7-9750H, Windows 11. The whole 180 s film at normal speed; rows with several runs show the median. "Other load" is the largest number of processor cores that other programs used during a run. Rows with a high value are slower than they would be on an idle PC.
+
+Not measured yet (N/A): Medium quality, Low quality, Ultra quality, 2560×1440, 3840×2160, Cel, Direct3D 11.
+<!-- /n -->
 
 **Method** — [BenchmarkRunner](../Assets/MissileCircus/Runtime/Diagnostics/BenchmarkRunner.cs)
 
 - Vertical sync, frame limit and automatic resolution are off.
 - After a warm-up, the whole 180 seconds play at normal speed and every frame time is recorded.
-- CPU and GPU times come from Unity's `FrameTimingManager`.
+- CPU and GPU times come from Unity's `FrameTimingManager`. Now and then it returns a broken value of more than a billion milliseconds; such samples are dropped and counted.
+- The report records how many processor cores other programs used during the run ("Other load" in the table). Runs with a high value are slower than they would be on an idle PC.
 - The 1% low is the average of the slowest 1% of frames, expressed as a frame rate.
+
+**Where the time goes**
+
+The picture at 66 s was held still and layers were left out with `--demo-hide`, measuring the GPU for 3 seconds each. High quality, 1920×1080.
+
+| Drawn | GPU ms |
+|---|---:|
+| Everything | 10.19 |
+| Without clouds | 9.90 |
+| Without smoke | 6.13 |
+| Without clouds, smoke, glow and crafts | 5.23 |
+| Also without AO, motion blur and post-processing | 3.32 |
+
+Smoke takes about 4 ms of this scene. The 3.3 ms that remain with nothing to draw are HDRP's basic work and the precomputation of atmosphere and cloud shadows. Lower quality settings do not reduce them.
+
+These were short runs while other programs used 3 to 8 processor cores, so treat them as a guide. The run without clouds and smoke only was disturbed and is not listed.
 
 **What helped**
 

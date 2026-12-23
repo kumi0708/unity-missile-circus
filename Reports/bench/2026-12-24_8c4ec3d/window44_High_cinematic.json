@@ -1,0 +1,14 @@
+{
+  "version": "1.0.0", "commit": "8c4ec3dac305", "configuration": "Release", "utc": "2026-12-23 15:15:54",
+  "gpu": "NVIDIA GeForce RTX 2060", "api": "Direct3D 12", "cpu": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz", "os": "Windows 11  (10.0.26300)",
+  "resolution": "1920x1080", "cloud_resolution": "1152x648", "smoke_resolution": "1248x702", "quality": "High", "style": "Cinematic", "camera": "Director", "fixed_time": null,
+  "warmup_s": 10, "duration_s": 44, "vsync": false, "fps_limit": null, "auto_resolution": false, "startup_s": 5.164, "world_build_s": 1.206, "music_synthesis_s": 9.83,
+  "memory_start_mb": 716.634, "gc_collections": 2, "gc_alloc_per_frame": null, "draw_calls": 88, "audio_sync_max_ms": 18.187,
+  "runs": [
+    { "total": { "name": "run 1", "frames": 4219, "fps_avg": 95.884, "ms_avg": 10.429, "ms_p50": 10.675, "ms_p95": 14.174, "ms_p99": 17.65, "ms_max": 24.829, "fps_low1": 51.066, "cpu_ms": 2.893, "gpu_ms": 9.529, "gpu_samples": 3859, "gpu_dropped": 0, "smoke_drawn_avg": 10921.924, "smoke_drawn_max": 75690, "smoke_live_max": 251571, "missiles_avg": 40.696 }, "memory_mb": 619.094, "other_cpu_cores": 2.407, "chapters": [
+      { "name": "Swarm", "frames": 514, "fps_avg": 86.04, "ms_avg": 11.622, "ms_p50": 11.829, "ms_p95": 14.043, "ms_p99": 15.179, "ms_max": 15.926, "fps_low1": 64.356, "cpu_ms": 2.201, "gpu_ms": 10.56, "gpu_samples": 508, "gpu_dropped": 0, "smoke_drawn_avg": 56500.165, "smoke_drawn_max": 75690, "smoke_live_max": 251571, "missiles_avg": 147.107 },
+      { "name": "Breakthrough", "frames": 2673, "fps_avg": 89.114, "ms_avg": 11.222, "ms_p50": 11.2, "ms_p95": 15.668, "ms_p99": 18.852, "ms_max": 24.829, "fps_low1": 49.1, "cpu_ms": 2.798, "gpu_ms": 10.384, "gpu_samples": 2565, "gpu_dropped": 0, "smoke_drawn_avg": 5747.085, "smoke_drawn_max": 42970, "smoke_live_max": 183326, "missiles_avg": 29.132 },
+      { "name": "Counterpoint", "frames": 1032, "fps_avg": 128.487, "ms_avg": 7.783, "ms_p50": 7.642, "ms_p95": 10.204, "ms_p99": 11.462, "ms_max": 16.993, "fps_low1": 74.803, "cpu_ms": 3.482, "gpu_ms": 6.075, "gpu_samples": 786, "gpu_dropped": 0, "smoke_drawn_avg": 1624.568, "smoke_drawn_max": 4554, "smoke_live_max": 22237, "missiles_avg": 17.646 }
+    ] }
+  ]
+}

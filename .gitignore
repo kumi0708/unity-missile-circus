@@ -19,3 +19,5 @@
 /Reports/run_*.txt
 /Reports/bench/busy/
 /Reports/bench/**/try_*.json
+/Reports/bench/final/
+/Reports/package_check.png
