@@ -45,6 +45,13 @@ namespace MissileCircus
             quality = q; sky.SetScale(q.cloudScale * autoScale); smoke.Configure(q.drawnPuffs, q.smokeScale * autoScale, 1 / q.puffLod); smoke.rank = crafts.rank = q.rank; crafts.maxMissiles = q.missiles; forms.strands = q.forms; forms.gain = 420f / q.forms; cloudSteps = q.cloudSteps / 128f; sunData.SetShadowResolution(q.shadow); post.bloom.quality.value = q.bloom; Cut();
         }
 
+        /// Leaves layers out of the picture, to see what each of them costs. Names are those of AppArgs.Layers.
+        public void Hide(string[] names)
+        {
+            void Off(FrameSettingsField f) { cameraData.customRenderingSettings = true; cameraData.renderingPathCustomFrameSettingsOverrideMask.mask[(uint)f] = true; cameraData.renderingPathCustomFrameSettings.SetEnabled(f, false); }
+            foreach (var n in names) switch (n) { case "clouds": showClouds = false; break; case "smoke": showSmoke = false; break; case "glow": showGlow = false; break; case "forms": showForms = false; break; case "crafts": crafts.showCrafts = crafts.showMissiles = false; break; case "ao": Off(FrameSettingsField.SSAO); break; case "blur": Off(FrameSettingsField.MotionBlur); break; case "post": Off(FrameSettingsField.Postprocess); break; }
+        }
+
         public void Cut() { reset = true; }
         /// Places the camera on the authored shot of the current time. Returns true on a cut.
         public bool Direct() { var c = shots.Evaluate((float)time, shake, out int i); camera.transform.SetPositionAndRotation(c.pos, c.rot); camera.fieldOfView = c.fov; bool cut = i != shotIndex; Shot(i, true); return cut; }

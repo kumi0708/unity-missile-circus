@@ -7,7 +7,7 @@ namespace MissileCircus
     /// The --demo-* contract of MASTER_SPEC 17.4. Unknown or malformed values are errors, never silently ignored.
     public sealed class AppArgs
     {
-        public string chapter, camera, style, quality, capture, capturePlan, sequence, benchmark, ui, language; public double? time; public double duration = 180, warmup = 30; public int runs = 1, fps = 60, settle = 12; public bool paused, autoExit, selfTest, soak, mute; public float[] pose; public float fov; public int warmFrames = 48, width, height, stress; public readonly List<string> errors = new();
+        public static readonly string[] Layers = { "clouds", "smoke", "glow", "forms", "crafts", "ao", "blur", "post" }; public string[] hide = Array.Empty<string>(); public string chapter, camera, style, quality, capture, capturePlan, sequence, benchmark, ui, language; public double? time; public double duration = 180, warmup = 30; public int runs = 1, fps = 60, settle = 12; public bool paused, autoExit, selfTest, soak, mute; public float[] pose; public float fov; public int warmFrames = 48, width, height, stress; public readonly List<string> errors = new();
         public bool hosted; public bool Automated => hosted || soak || capture != null || capturePlan != null || sequence != null || benchmark != null || selfTest;
 
         public static AppArgs Parse(string[] a)
@@ -37,6 +37,7 @@ namespace MissileCircus
                     case "--demo-warmup": r.warmup = Num(0, 600); break;
                     case "--demo-runs": r.runs = (int)Num(1, 20); break;
                     case "--demo-ui": r.ui = One("film", "explore", "studio", "hidden"); break;
+                    case "--demo-hide": r.hide = Next().Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries); foreach (var h in r.hide) if (Array.IndexOf(Layers, h) < 0) r.errors.Add($"{k} {h}: expected {string.Join("|", Layers)}"); break;
                     case "--demo-language": r.language = One("ja", "en"); break;
                     case "--demo-auto-exit": r.autoExit = true; break;
                     case "--demo-self-test": r.selfTest = true; break;

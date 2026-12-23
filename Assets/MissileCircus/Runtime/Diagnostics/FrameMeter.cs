@@ -24,12 +24,16 @@ namespace MissileCircus
         public void ResetWindow() { last = -1; winFrames = 0; winTime = 0; cpuSum = gpuSum = 0; cpuN = gpuN = 0; }
         public void ClearHistory() { ResetWindow(); filled = 0; head = 0; Fps = 0; Ms = 0; Version++; }
 
+        /// Now and then the driver returns a pair of time stamps in the wrong order, and their difference wraps to a huge number. Such a sample is dropped, not averaged.
+        public static bool Valid(double ms) => ms > 0 && ms < 1000;
+        public static double Cpu(in FrameTiming f) => Math.Max(f.cpuMainThreadFrameTime - f.cpuMainThreadPresentWaitTime, f.cpuRenderThreadFrameTime);
+
         /// Call once per rendered frame. Returns true when a new window has been published.
         public bool Sample(double now)
         {
             if (last < 0) { last = now; winStart = now; winFrames = 0; return false; }
             double dt = now - last; last = now; if (dt <= 0) return false; LastFrame = dt; Frames++; ring[head] = (float)(dt * 1000); head = (head + 1) % N; if (filled < N) filled++; winFrames++; winTime += dt;
-            FrameTimingManager.CaptureFrameTimings(); if (FrameTimingManager.GetLatestTimings(1, ft) > 0) { if (ft[0].cpuMainThreadFrameTime > 0) { cpuSum += Math.Max(ft[0].cpuMainThreadFrameTime - ft[0].cpuMainThreadPresentWaitTime, ft[0].cpuRenderThreadFrameTime); cpuN++; } if (ft[0].gpuFrameTime > 0) { gpuSum += ft[0].gpuFrameTime; gpuN++; } }
+            FrameTimingManager.CaptureFrameTimings(); if (FrameTimingManager.GetLatestTimings(1, ft) > 0) { double c = Cpu(ft[0]), g = ft[0].gpuFrameTime; if (Valid(c)) { cpuSum += c; cpuN++; } if (Valid(g)) { gpuSum += g; gpuN++; } }
             if (winTime < Window) return false;
             Fps = winFrames / winTime; Ms = 1000 * winTime / winFrames; CpuMs = cpuN > 0 ? cpuSum / cpuN : double.NaN; GpuMs = gpuN > 0 ? gpuSum / gpuN : double.NaN; winFrames = 0; winTime = 0; cpuSum = gpuSum = 0; cpuN = gpuN = 0; Version++; return true;
         }

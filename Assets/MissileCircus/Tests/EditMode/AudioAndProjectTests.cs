@@ -33,6 +33,7 @@ namespace MissileCircus.Tests
         [Test] public void EveryTextHasBothLanguages() { foreach (var k in L.Table.Keys) { L.Ja = true; string ja = L.T(k); L.Ja = false; string en = L.T(k); Assert.IsNotEmpty(ja, k); Assert.IsNotEmpty(en, k); Assert.IsFalse(en.Any(c => c >= 0x3040 && c <= 0x9fff && k != "language_ja"), k + ": " + en); } }
         [Test] public void QualityLevelsOnlyEverAdd() { for (int i = 1; i < Quality.Presets.Length; i++) { var a = Quality.Presets[i - 1]; var b = Quality.Presets[i]; Assert.Greater(b.missiles, a.missiles); Assert.Greater(b.livePuffs, a.livePuffs); Assert.Greater(b.smokeScale, a.smokeScale); Assert.Greater(b.cloudScale, a.cloudScale); } }
         [Test] public void OverlayTextNeverInventsANumber() { Assert.AreEqual("-- FPS | -- ms", FrameMeter.Text(0, 0)); Assert.AreEqual("60.0 FPS | 16.7 ms", FrameMeter.Text(60, 16.6667)); }
+        [Test] public void BrokenTimeStampsAreNotAveraged() { Assert.IsTrue(FrameMeter.Valid(7.2)); Assert.IsFalse(FrameMeter.Valid(0)); Assert.IsFalse(FrameMeter.Valid(-3)); Assert.IsFalse(FrameMeter.Valid(double.NaN)); Assert.IsFalse(FrameMeter.Valid(ulong.MaxValue / 1e6)); }
         [Test] public void MeterMeasuresRealTime() { using var m = new FrameMeter(); for (int i = 0; i <= 120; i++) m.Sample(100 + i / 50.0); Assert.AreEqual(50, m.Fps, .5); m.UpdatePercentiles(); Assert.AreEqual(20, m.P95, .1f); }
     }
 }

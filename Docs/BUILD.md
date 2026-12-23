@@ -49,6 +49,9 @@ EditMode、PlayMode、Player内の自己テストを順に実行します。実�
 |---|---|
 | `run.ps1` | Playerを起動。`--demo-*` 引数をそのまま渡せます |
 | `screenshot.ps1` | 時刻、視点、画風、画質を指定して撮影。`-Plan Scripts\capture-ui.json` で一括撮影 |
+| `film.ps1` | 全編をMP4に書き出し。`-Width`、`-Height`、`-Fps`、`-Style` を指定できます |
+| `docs-images.ps1` | 撮影した画像から、文書用の画像を組み立て |
+| `bench-web.mjs` | 比較用に、元のWeb版を同じPCで計測(Node.js) |
 | `benchmark.ps1` | ウォームアップ後、同じ条件で繰り返し計測 |
 | `package.ps1` | ZIPとSHA256を作り、展開した複製を起動して描画まで確認 |
 | `dev.sh` | 開発用。常駐させたバッチEditorへ再読込、撮影、ビルドを依頼します(Git Bash) |
@@ -65,12 +68,15 @@ EditMode、PlayMode、Player内の自己テストを順に実行します。実�
 | `--demo-pose` | `x,y,z,yaw,pitch[,fov]`(メートルと度。pitchは上向きが正) |
 | `--demo-style` | cinematic / cel |
 | `--demo-quality` | Low / Medium / High / Ultra |
+| `--demo-hide` | 描かない層をカンマで区切って指定。clouds / smoke / glow / forms / crafts / ao / blur / post。層ごとの負荷を調べるときに使用 |
 | `--demo-ui` | film / explore / studio / hidden |
 | `--demo-language` | ja / en |
 | `--demo-paused`、`--demo-mute`、`--demo-auto-exit` | なし |
 | `--demo-capture`、`--demo-size`、`--demo-warm-frames` | 保存先、`幅x高さ`、描画を落ち着かせるフレーム数 |
 | `--demo-capture-plan` | 撮影計画のJSON |
 | `--demo-benchmark`、`--demo-duration`、`--demo-warmup`、`--demo-runs` | 保存先、秒、秒、回数 |
+| `--demo-sequence`、`--demo-fps` | 全コマの保存先フォルダ、1秒あたりのコマ数。`--demo-time` と `--demo-duration` で範囲を指定 |
+| `--demo-settle` | 書き出しでカットの直後に描き直す回数。初期値12。0にすると、通常再生と同じ最初の1コマをそのまま保存 |
 | `--demo-soak` | 連続動作の確認。`--demo-duration` で長さを指定 |
 | `--demo-self-test` | 自己テスト |
 

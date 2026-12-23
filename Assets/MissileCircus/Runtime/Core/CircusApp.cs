@@ -35,7 +35,7 @@ namespace MissileCircus
         }
         void ApplyArgs()
         {
-            if (args.ui == "explore") ui.SetPage(Page.Explore); else if (args.ui == "studio") ui.SetPage(Page.Studio); else ui.SetPage(Page.Film); if (args.ui == "hidden") ui.SetHidden(true); world.Evaluate(clock.Time); SetCameraNamed(args.camera); if (args.pose != null) SetPose(args.pose); if (!args.paused && args.capture == null && args.capturePlan == null) clock.Play();
+            if (args.ui == "explore") ui.SetPage(Page.Explore); else if (args.ui == "studio") ui.SetPage(Page.Studio); else ui.SetPage(Page.Film); if (args.ui == "hidden") ui.SetHidden(true); world.Hide(args.hide); world.Evaluate(clock.Time); SetCameraNamed(args.camera); if (args.pose != null) SetPose(args.pose); if (!args.paused && args.capture == null && args.capturePlan == null) clock.Play();
         }
         public void SetPose(float[] p) => rig.SetPose(new Vector3(p[0], p[1], p[2]), Quaternion.Euler(-p[4], p[3], 0), p.Length > 5 ? p[5] : 50);
         public void SetCameraNamed(string n) { rig.Update(default, 0, true); if (n == null) return; if (n == "photo") { ui.SetPhoto(true); return; } if (n == "trail") rig.SetMode(CameraMode.Trail, true); else rig.SetMode((CameraMode)Enum.Parse(typeof(CameraMode), n, true), true); }
