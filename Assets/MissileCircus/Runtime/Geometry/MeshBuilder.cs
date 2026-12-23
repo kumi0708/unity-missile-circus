@@ -18,8 +18,10 @@ namespace MissileCircus
         public void Patch(Vector3[,] p, Part part, bool closeU = false, float vScale = 1, Func<int, int, Part> pick = null, bool flip = false, float uOffset = 0)
         {
             int A = p.GetLength(0), B = p.GetLength(1); var q = new Vector3[A, B]; var t = new Vector2[A, B];
-            for (int i = 0; i < A; i++) { float l = 0; for (int j = 0; j < B; j++) { if (j > 0) l += (p[i, j] - p[i, j - 1]).magnitude; t[i, j].x = l; } }
-            for (int j = 0; j < B; j++) { float l = 0; for (int i = 0; i < A; i++) { if (i > 0) l += (p[i, j] - p[i - 1, j]).magnitude; t[i, j].y = l * vScale + uOffset; } }
+            // Seams follow frames and stringers: x is the share of the girth at the widest section, y the mean length up to this section. Both in metres.
+            float girth = 0; int wide = 0; for (int i = 0; i < A; i++) { float l = 0; for (int j = 1; j < B; j++) l += (p[i, j] - p[i, j - 1]).magnitude; if (l > girth) { girth = l; wide = i; } }
+            var share = new float[B]; for (int j = 1; j < B; j++) share[j] = share[j - 1] + (p[wide, j] - p[wide, j - 1]).magnitude; float run = 0;
+            for (int i = 0; i < A; i++) { if (i > 0) { float l = 0; for (int j = 0; j < B; j++) l += (p[i, j] - p[i - 1, j]).magnitude; run += l / B; } for (int j = 0; j < B; j++) t[i, j] = new Vector2(share[j], run * vScale + uOffset); }
             for (int i = 0; i < A; i++) for (int j = 0; j < B; j++)
             {
                 Vector3 di = p[Mathf.Min(i + 1, A - 1), j] - p[Mathf.Max(i - 1, 0), j]; int a = closeU ? (j - 1 + B - 1) % (B - 1) : Mathf.Max(j - 1, 0), b = closeU ? (j + 1) % (B - 1) : Mathf.Min(j + 1, B - 1); Vector3 dj = p[i, b] - p[i, a];

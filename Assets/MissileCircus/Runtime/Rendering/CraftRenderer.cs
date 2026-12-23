@@ -106,7 +106,7 @@ namespace MissileCircus
             else if (kind == CraftKind.Heavy) for (int s = -1; s <= 1; s += 2) for (int i = 0; i < 3; i++) { var n = P((11 + i * 5.2f) * s, 2 + (i == 1 ? 3.4f : -1.6f), -119); g.Add(n, 8, new Vector3(1, .55f, .20f) * (13 * th), 0, default, 6); g.Add(n - f * 16, 2.3f, new Vector3(1, .60f, .28f) * (15 * th), 1, f * 16, 2); }
             else if (kind == CraftKind.Drone) { var n = P(0, 0, -3.1f); var c = new Vector3(.55f, .74f, 1); g.Add(n, .8f, c * (18 * th), 0, default, 1); float len = .8f + 2.4f * th; g.Add(n - f * len * .5f, .26f, c * (34 * th), 1, f * len * .5f, .5f); }
             else { var c = kind == CraftKind.Rival ? new Vector3(1, .26f, .12f) : new Vector3(.40f, .66f, 1); var n = P(0, 0, -6.1f); g.Add(n, 1.0f, c * (22 * th), 0, default, 1); float len = 1 + 5 * th; g.Add(n - f * len * .5f, .42f, c * (34 * th), 1, f * len * .5f, .5f); }
-            if (kind != CraftKind.Heavy) { float b = Mathf.Repeat(w, 1.25f) < .09f ? 1 : 0; if (b > 0) g.Add(P(0, .9f, -3.2f), .55f, new Vector3(1, .95f, .9f) * 60, 2, default, .5f); }
+            if (kind != CraftKind.Heavy) { float b = Mathf.Repeat(w, 1.25f) < .09f ? 1 : 0; if (b > 0) g.Add(P(0, .9f, -3.2f), .30f, new Vector3(1, .95f, .9f) * 60, 2, default, .3f); }
         }
         public void Dispose() { foreach (var o in owned) CoreUtils.Destroy(o); if (root) CoreUtils.Destroy(root.gameObject); }
     }

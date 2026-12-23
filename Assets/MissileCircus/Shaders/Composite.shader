@@ -22,7 +22,14 @@ Shader "Hidden/MissileCircus/Composite"
     // depth aware upsample of the smoke buffer
     float4 FragSmoke(V2F i) : SV_Target
     {
-        float2 uv = i.pos.xy * _MCScreen.zw; return SAMPLE_TEXTURE2D_LOD(_MCSmokeCol, s_linear_clamp_sampler, uv, 0) * float4(GetCurrentExposureMultiplier().xxx, 1);
+        // each low resolution texel was clipped against the scene depth at its own centre; only texels that saw the same surface may speak for this pixel
+        float2 q = i.pos.xy * _MCScreen.zw * _MCSmokeRes.xy - .5, b = floor(q), f = q - b; float d0 = LoadCameraDepth(i.pos.xy), z0 = d0 > 0 ? LinearEyeDepth(d0, _ZBufferParams) : 6e4; float4 sum = 0, best = 0; float w = 0, bd = 1e9;
+        [unroll] for (int k = 0; k < 4; k++)
+        {
+            float2 o = float2(k & 1, k >> 1), t = clamp(b + o, 0, _MCSmokeRes.xy - 1); float d = LoadCameraDepth(clamp((t + .5) * _MCSmokeRes.zw * _MCScreen.xy, 0, _MCScreen.xy - 1)), z = d > 0 ? LinearEyeDepth(d, _ZBufferParams) : 6e4, e = abs(z - z0) / (z0 * .02 + .5);
+            float4 c = _MCSmokeCol[uint2(t)]; float2 g = lerp(1 - f, f, o); float v = g.x * g.y * exp(-e); sum += c * v; w += v; if (e < bd) { bd = e; best = c; }
+        }
+        return (w > .02 ? sum / w : best) * float4(GetCurrentExposureMultiplier().xxx, 1);
     }
     // Clouds, sea and smoke have no geometry, so HDRP would reproject them as if they were at infinity. Give TAA and motion blur their real motion.
     float4 FragMotion(V2F i) : SV_Target

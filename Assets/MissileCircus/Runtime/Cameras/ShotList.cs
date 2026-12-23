@@ -30,7 +30,7 @@ namespace MissileCircus
             // ---- Prelude
             var p0 = Pos(H, 4.6f) - Az(14) * 34 + V(6, -13.5f, 0);
             Add(0, 6.5f, "Dawn", (t, x) => { var to = Vector3.Lerp(p0 + Az(16.5f, 1.5f) * 900, Pos(H, t) + Az(14) * 40, S5((t - 4.35f) / 1.1f)); return Aim(p0 + V(0, L(-26, 0, S01(x * 1.25f)), 0), to, L(64, 50, S5((t - 4) / 2.5f)), 0, 0, L(-.16f, 0, S01((t - 4) / 1)), Bell(t, 4.7f, .5f) * 1.6f); });
-            Add(6.5f, 11f, "Portrait", (t, x) => { float a = E(2.72f, 1.35f, x), r = L(12.5f, 10.2f, x); return Aim(Ride(H, t, V(Mathf.Sin(a) * r, L(1.2f, 3.1f, S01(x)), Mathf.Cos(a) * -r * 1.05f + 1)), Ride(H, t, V(.4f, .25f, L(4.4f, -.5f, S01(x)))), L(33, 38, x), L(-5, 3, x), L(.10f, -.05f, x), -.02f, .25f); });
+            Add(6.5f, 11f, "Portrait", (t, x) => { float a = E(2.72f, 1.78f, x), r = L(12.5f, 10.6f, x); return Aim(Ride(H, t, V(Mathf.Sin(a) * r, L(1.2f, 3.1f, S01(x)), Mathf.Cos(a) * -r * 1.05f + 1)), Ride(H, t, V(.4f, .25f, L(4.4f, -.5f, S01(x)))), L(33, 38, x), L(-5, 3, x), L(.10f, -.05f, x), -.02f, .25f); });
             Add(11, 15f, "Ignition", (t, x) => Aim(Ride(H, t, V(L(-6.5f, -3.4f, S01(x)), L(4.4f, 2.6f, S01(x)), L(-17.5f, -24f, S5((t - 12.4f) / 1.4f))), .02f), Ride(H, t, V(0, .4f, 9)), E(40, 52, (t - 12.2f) / 1.3f), L(3, -2, x), -.02f, -.08f, .3f + 1.8f * Bell(t, 12.8f, .5f)));
             Add(15, 20f, "Leviathans", (t, x) => Aim(Ride(H, t, V(L(-30, -14, x), L(-7, -2, x), L(-66, -58, x)), .03f), Vector3.Lerp(Pos(H, t), Pos(s.heavy[0], t), L(.14f, .32f, S01(x))), L(24, 21, x), L(-3, 1, x), -.06f, -.02f, .35f));
             // ---- Swarm

@@ -30,7 +30,7 @@ namespace MissileCircus
             {
                 m.Loft(Nacelle, L(lod, 60), L(lod, 40), Part.Hull, (z, t) => z > 2.72f ? Part.Metal : z < -6.5f ? Part.Metal : Mathf.Sin(t) < -.93f && z < 1 && z > -4 ? Part.Dark : Part.Hull);
                 var lip = Nacelle[0]; var inner = new[] { new R(2.9f, lip.w, lip.hu, lip.hd, lip.y, 5, 5, lip.x), new R(2.86f, lip.w * .90f, lip.hu * .88f, lip.hd * .88f, lip.y, 5, 5, lip.x), new R(1.2f, .40f, .34f, .34f, -.40f, 3, 3, 1.24f), new R(-.8f, .34f, .32f, .32f, -.36f, 2, 2, 1.25f) }; System.Array.Reverse(inner);
-                m.Loft(inner, L(lod, 20), L(lod, 32), Part.Intake, null, true); m.Cap(inner[0], 24, Part.Intake, true);
+                m.Loft(inner, L(lod, 20), L(lod, 32), Part.Intake, null, true); m.glow = 2; m.Cap(inner[0], 48, Part.Intake, true); m.glow = 1;
                 // nozzle: outer petals ring, inner cone, burner disc
                 var nz = new[] { new R(-8.45f, .455f, .455f, .455f, -.04f, 2, 2, 1.03f), new R(-8.0f, .52f, .52f, .52f, -.05f, 2, 2, 1.04f), new R(-7.35f, .575f, .575f, .565f, -.06f, 2, 2, 1.06f) }; m.Loft(nz, L(lod, 14), L(lod, 48), Part.Nozzle);
                 var ni = new[] { new R(-8.45f, .455f, .455f, .455f, -.04f, 2, 2, 1.03f), new R(-8.0f, .43f, .43f, .43f, -.05f, 2, 2, 1.04f), new R(-7.0f, .36f, .36f, .36f, -.06f, 2, 2, 1.06f) }; m.glow = .55f; m.Loft(ni, L(lod, 16), L(lod, 40), Part.Glow, null, true); m.glow = 1; m.Cap(ni[2], 32, Part.Glow, false);

@@ -1,0 +1,65 @@
+{
+ "dir": "Reports/Captures/review",
+ "width": 1920,
+ "height": 1080,
+ "warm": 40,
+ "json": true,
+ "shots": [
+  {
+   "file": "d_008.png",
+   "time": 8
+  },
+  {
+   "file": "d_016.png",
+   "time": 16
+  },
+  {
+   "file": "d_028.png",
+   "time": 28
+  },
+  {
+   "file": "d_042.png",
+   "time": 42
+  },
+  {
+   "file": "d_055.png",
+   "time": 55
+  },
+  {
+   "file": "d_066.png",
+   "time": 66
+  },
+  {
+   "file": "d_077.png",
+   "time": 77
+  },
+  {
+   "file": "d_088.png",
+   "time": 88
+  },
+  {
+   "file": "d_101.png",
+   "time": 101
+  },
+  {
+   "file": "d_122.png",
+   "time": 122
+  },
+  {
+   "file": "d_143.png",
+   "time": 143
+  },
+  {
+   "file": "d_157.png",
+   "time": 157
+  },
+  {
+   "file": "d_169.png",
+   "time": 169
+  },
+  {
+   "file": "d_178.png",
+   "time": 178
+  }
+ ]
+}

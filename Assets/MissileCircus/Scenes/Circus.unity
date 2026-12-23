@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &59901220
+--- !u!1 &447530073
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,8 +127,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 59901222}
-  - component: {fileID: 59901221}
+  - component: {fileID: 447530075}
+  - component: {fileID: 447530074}
   m_Layer: 0
   m_Name: MissileCircus
   m_TagString: Untagged
@@ -136,26 +136,26 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &59901221
+--- !u!114 &447530074
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 59901220}
+  m_GameObject: {fileID: 447530073}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: aee57b8c5f850a9498b165aa3e28ddbd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MissileCircus.Runtime::MissileCircus.Bootstrap
   assets: {fileID: 11400000, guid: 39249297d38428f458bae4824e575280, type: 2}
---- !u!4 &59901222
+--- !u!4 &447530075
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 59901220}
+  m_GameObject: {fileID: 447530073}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -168,4 +168,4 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 59901222}
+  - {fileID: 447530075}

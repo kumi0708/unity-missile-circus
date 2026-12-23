@@ -1,0 +1,18 @@
+{
+  "version": "1.0.0", "commit": "af541644c72f", "configuration": "Release", "utc": "2026-12-23 05:45:59",
+  "gpu": "NVIDIA GeForce RTX 2060", "api": "Direct3D 12", "cpu": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz", "os": "Windows 11  (10.0.26300)",
+  "resolution": "1920x1080", "cloud_resolution": "1152x648", "smoke_resolution": "1248x702", "quality": "High", "style": "Cinematic", "camera": "Director", "fixed_time": null,
+  "warmup_s": 10, "duration_s": 180, "vsync": false, "fps_limit": null, "auto_resolution": false, "startup_s": 5.284, "world_build_s": 1.036, "music_synthesis_s": 9.042,
+  "memory_start_mb": 711.128, "gc_collections": 6, "gc_alloc_per_frame": null, "draw_calls": 103, "audio_sync_max_ms": 19.206,
+  "runs": [
+    { "total": { "name": "run 1", "frames": 22845, "fps_avg": 126.913, "ms_avg": 7.879, "ms_p50": 7.597, "ms_p95": 11.458, "ms_p99": 14.011, "ms_max": 44.709, "fps_low1": 61.335, "cpu_ms": 2.866, "gpu_ms": 6.435, "smoke_drawn_avg": 7263.516, "smoke_drawn_max": 75824, "smoke_live_max": 255710, "missiles_avg": 77.585 }, "memory_mb": 600.25, "chapters": [
+      { "name": "Prelude", "frames": 2585, "fps_avg": 129.265, "ms_avg": 7.736, "ms_p50": 7.491, "ms_p95": 11.174, "ms_p99": 13.454, "ms_max": 44.709, "fps_low1": 56.196, "cpu_ms": 3.341, "gpu_ms": 5.805, "smoke_drawn_avg": 227.953, "smoke_drawn_max": 1022, "smoke_live_max": 7876, "missiles_avg": 0 },
+      { "name": "Swarm", "frames": 3805, "fps_avg": 126.823, "ms_avg": 7.885, "ms_p50": 7.522, "ms_p95": 12.182, "ms_p99": 13.745, "ms_max": 18.396, "fps_low1": 66.993, "cpu_ms": 2.59, "gpu_ms": 6.506, "smoke_drawn_avg": 10423.315, "smoke_drawn_max": 75824, "smoke_live_max": 251592, "missiles_avg": 184.301 },
+      { "name": "Breakthrough", "frames": 2915, "fps_avg": 97.163, "ms_avg": 10.292, "ms_p50": 10.331, "ms_p95": 14.225, "ms_p99": 17.355, "ms_max": 22.483, "fps_low1": 54.594, "cpu_ms": 2.312, "gpu_ms": 9.426, "smoke_drawn_avg": 5693.688, "smoke_drawn_max": 43142, "smoke_live_max": 183441, "missiles_avg": 29.337 },
+      { "name": "Counterpoint", "frames": 3911, "fps_avg": 130.352, "ms_avg": 7.672, "ms_p50": 7.587, "ms_p95": 10.453, "ms_p99": 11.733, "ms_max": 22.121, "fps_low1": 72.593, "cpu_ms": 2.916, "gpu_ms": 6.202, "smoke_drawn_avg": 5616.237, "smoke_drawn_max": 22964, "smoke_live_max": 78553, "missiles_avg": 56.608 },
+      { "name": "Ascension", "frames": 5451, "fps_avg": 136.288, "ms_avg": 7.337, "ms_p50": 7.16, "ms_p95": 9.826, "ms_p99": 11.299, "ms_max": 17.656, "fps_low1": 76.645, "cpu_ms": 3.358, "gpu_ms": 5.498, "smoke_drawn_avg": 13251.123, "smoke_drawn_max": 40678, "smoke_live_max": 255710, "missiles_avg": 140.204 },
+      { "name": "Infinity", "frames": 3390, "fps_avg": 135.591, "ms_avg": 7.375, "ms_p50": 7.223, "ms_p95": 9.674, "ms_p99": 10.991, "ms_max": 22.482, "fps_low1": 80.629, "cpu_ms": 2.439, "gpu_ms": 5.875, "smoke_drawn_avg": 4374.451, "smoke_drawn_max": 36179, "smoke_live_max": 237958, "missiles_avg": 0 },
+      { "name": "Epilogue", "frames": 788, "fps_avg": 157.54, "ms_avg": 6.348, "ms_p50": 6.24, "ms_p95": 8.128, "ms_p99": 9.971, "ms_max": 12.533, "fps_low1": 94.298, "cpu_ms": 2.886, "gpu_ms": 4.409, "smoke_drawn_avg": 78.162, "smoke_drawn_max": 215, "smoke_live_max": 1854, "missiles_avg": 0 }
+    ] }
+  ]
+}

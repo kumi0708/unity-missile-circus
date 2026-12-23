@@ -39,6 +39,11 @@ namespace MissileCircus
         public static readonly LookKey[] Keys =
         {
             K(0,    3.4f, 18, .0f,  haze:.030f, cover:.94f, towers:.9f, cirrus:.75f, temp:6, bloom:.22f, vig:.30f),
+            // the portrait turns the sun behind the subject: rim light and long shadows instead of a flat front light
+            K(6.48f, 4.8f, 19, .1f, haze:.028f, cover:.93f, towers:.9f, cirrus:.72f, temp:5, bloom:.21f, vig:.29f),
+            K(6.52f, 8.5f, 296, .0f, haze:.026f, cover:.93f, towers:.9f, cirrus:.72f, temp:5, bloom:.24f, vig:.29f),
+            K(10.98f, 8.5f, 296, .0f, haze:.026f, cover:.93f, towers:.9f, cirrus:.72f, temp:5, bloom:.24f, vig:.29f),
+            K(11.02f, 5.8f, 20, .2f, haze:.026f, cover:.92f, towers:.9f, cirrus:.7f, temp:5, bloom:.20f, vig:.28f),
             K(12,   6.0f, 20, .2f, haze:.026f, cover:.92f, towers:.9f, cirrus:.7f, temp:5, bloom:.20f, vig:.28f),
             K(20,   10f,  22, .45f,  haze:.022f, cover:.88f, towers:.9f, cirrus:.6f, temp:2),
             K(28,   27f,  40, .75f, haze:.012f, cover:.80f, towers:1f, cirrus:.55f),
