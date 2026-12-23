@@ -51,7 +51,7 @@ namespace MissileCircus
             foreach (var v in views)
             {
                 var p = v.craft.Pose(w); bool on = p.visible && showCrafts; if (v.go.activeSelf != on) v.go.SetActive(on); if (!on) continue;
-                v.go.transform.SetPositionAndRotation(p.position, p.rotation); float d = (p.position - cam).magnitude * fovScale / v.size; int lod = d < 16 ? 0 : d < 60 ? 1 : 2; if (lod != v.lod || relod) { v.lod = lod; foreach (var q in v.pieces) q.f.sharedMesh = debug == 5 ? Wire(q.lods[lod]) : q.lods[lod]; v.mat.SetFloat(k_Cull, debug == 6 ? 0 : 2); }
+                v.go.transform.SetPositionAndRotation(p.position, p.rotation); float d = (p.position - cam).magnitude * fovScale / v.size; int lod = debug == 5 ? (d < .35f ? 0 : d < .8f ? 1 : 2) : d < 16 ? 0 : d < 60 ? 1 : 2; /* the full mesh is so fine that its wires close up into a solid */ if (lod != v.lod || relod) { v.lod = lod; foreach (var q in v.pieces) q.f.sharedMesh = debug == 5 ? Wire(q.lods[lod]) : q.lods[lod]; v.mat.SetFloat(k_Cull, debug == 6 ? 0 : 2); }
                 v.mat.SetVector(k_P, With(v.mat.GetVector(k_P), 3, p.thrust * flick)); v.mat.SetVector(k_Q, With(v.mat.GetVector(k_Q), 3, debug == 7 ? 7 + lod * .1f : debug)); if (debug == 6) { var ax = p.rotation * Vector3.right; v.mat.SetVector(k_S, new Vector4(ax.x, ax.y, ax.z, Vector3.Dot(ax, p.position - cam) + v.size * .02f)); }
                 if (v.craft.kind == CraftKind.Hero) PoseHero(v, p); Engines(v.craft.kind, p, w, glow, flick);
             }

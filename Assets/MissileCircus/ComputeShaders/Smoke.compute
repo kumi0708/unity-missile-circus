@@ -55,7 +55,7 @@ void TrackPuff(uint ti, uint k)
     float3 v; float em; float3 p = TrackPos(T, tb, v, em); if (em <= .01) return; float a = age / T.life; float sp = max(length(v), 1); float3 vd = v / sp;
     float R = T.width * (.42 + 1.75 * (1 - exp(-age * 1.05)) + .16 * age) * lerp(.82, 1.22, r.y);
     float dist = length(p - MCCam()); float px = R * _PixK / max(dist, 1); uint s = px > 9 * _LodBias ? 1 : px > 4.5 * _LodBias ? 2 : px > 2.2 * _LodBias ? 4 : 8; float gap = sp * T.step; float want = R * .42; while (s < 8 && gap * s < want * .5) s *= 2; if ((k % s) != 0) return;
-    float3 str = vd * max(gap * s * .95 - R * .42, 0); float grow = 1 - exp(-age * 1.3);
+    float len = max(gap * s * .95 - R * .42, 0), over = max(len + R * .5 - sp * age, 0) * .5; p -= vd * over; len = max(len - over, 0); R *= lerp(1, .55, saturate(over / (R + len))); float3 str = vd * len; float grow = 1 - exp(-age * 1.3); // a stretched puff never reaches past the head of its trail
     float3 rnd = normalize(r.zxy * 2 - 1 + 1e-3); p += rnd * T.width * T.spread * grow * .9 + Swirl(p, T.seed * .00001) * grow * T.width * (.55 + age * .28) + float3(1.1, .25, .5) * age - vd * sp * .03 * grow;
     float fade = saturate(age * 14) * pow(saturate(1 - a), 1.35); float cover = T.density * pow(abs(T.width / R), .62) * em * lerp(.75, 1.1, r.z); float al = saturate(cover * fade * (s > 1 ? 1.12 : 1));
     float hot = exp(-age * 16) * T.glow; float3 emis = FireRamp(hot * .8) * T.glow * .9 * T.color; if (T.style == 6) emis = FireRamp(exp(-age * 2.2) * .85) * T.glow;
@@ -69,8 +69,8 @@ void BurstPuff(uint bi, uint k)
     if (B.style == 0) // fireball: a few directional lobes instead of a sphere
     {
         uint lobe = (uint)(r2.y * 9); float3 lr = MCHash3(B.seed * 31u + lobe * 131u) * 2 - 1; float3 ld = normalize(lr + 1e-3); float reach = lerp(.45, 1.5, MCHash1(B.seed + lobe * 17u)); d = normalize(d * .5 + ld);
-        float rad = pow(r.z, .5) * reach; float ex = 1 - exp(-age * lerp(5.5, 3.2, rad)); p = B.pos + d * S * rad * ex * 1.05 + B.vel * (1 - exp(-age * 1.1)) / 1.1; float soft = smoothstep(.35, 2.4, age); p += Swirl(p, B.seed * .001) * S * lerp(.055, .15, soft) * ex * (1 + age); p.y += age * age * .35 + age * S * .02; // it opens into torn vapour instead of hanging in the air like a boulder
-        R = S * lerp(.20, .40, r2.z) * (.35 + .75 * ex + age * .10 + soft * .55); heat = exp(-age * lerp(1.05, 4.4, saturate(rad * .5 + r.y * .55))) * B.heat; al = saturate(age * 40) * pow(saturate(1 - a), 1.2) * lerp(.82, .30, soft); emis = FireRamp(heat) * 1.15; float soot = saturate(age * 1.4 - heat); alb = lerp(float3(.60, .55, .51), float3(.40, .385, .375), saturate(soot * .75 + r2.x * .3 - .1)); alb = lerp(alb, .90, smoothstep(.04, .34, a)); alb *= B.color;
+        float rad = pow(r.z, .5) * reach; float ex = 1 - exp(-age * lerp(5.5, 3.2, rad)); p = B.pos + d * S * rad * ex * (1.05 + .45 * smoothstep(.2, 3, age)) + B.vel * (1 - exp(-age * 1.1)) / 1.1; float soft = smoothstep(.35, 2.4, age); p += Swirl(p, B.seed * .001) * S * lerp(.055, .15, soft) * ex * (1 + age); p.y += age * age * .35 + age * S * .02; // it opens into torn vapour instead of hanging in the air like a boulder
+        R = S * lerp(.20, .40, r2.z) * lerp(1.1, .42, saturate(rad * .8) * soft) * (.35 + .75 * ex + age * .10 + soft * .40); heat = exp(-age * lerp(1.05, 4.4, saturate(rad * .5 + r.y * .55))) * B.heat; al = saturate(age * 40) * pow(saturate(1 - a), 1.2) * lerp(.82, .34 * lerp(1.1, .45, saturate(rad * .8)), soft); emis = FireRamp(heat) * 1.15; float soot = saturate(age * 1.4 - heat); alb = lerp(float3(.60, .55, .51), float3(.40, .385, .375), saturate(soot * .75 + r2.x * .3 - .1)); alb = lerp(alb, .92, max(smoothstep(.02, .22, a), saturate((B.color.x - 1) * .95))); alb *= B.color;
     }
     else if (B.style == 1) // expanding white vapour ring
     {
@@ -85,7 +85,7 @@ void BurstPuff(uint bi, uint k)
     {
         p = B.pos + d * float3(1, .55, 1) * S * pow(r.z, .4); p += Swirl(p * .35, B.seed * .001) * S * .10 * (1 + age * .12) + B.vel * age; R = S * lerp(.16, .34, r2.z) * (1 + age * .02); al = .55 * smoothstep(0, 1.2, age) * smoothstep(1, .8, a); alb = B.color * lerp(.8, 1.1, r2.y); heat = B.heat * pow(saturate(1 - length(p - B.pos) / S), 2) * (.6 + .4 * sin(age * 3 + r.x * 6)); emis = FireRamp(heat * .45) * .6;
     }
-    Emit(p, R, 0, r.z * 6.2831853 + age * (r2.y - .5) * .5, al, h % 32u, alb, emis, saturate(a * .85 + (B.style == 0 ? .22 * saturate(age) + .22 * smoothstep(.35, 2.4, age) : 0)), B.style == 0 ? .7 : 2.0);
+    Emit(p, R, 0, r.z * 6.2831853 + age * (r2.y - .5) * .5, al, h % 32u, alb, emis, saturate(a * .85 + (B.style == 0 ? .22 * saturate(age) + .22 * smoothstep(.35, 2.4, age) : 0)), B.style == 0 ? .7 / (1 + 4 * saturate(B.color.x - 1)) : 2.0); // daylight bursts (tint above 1) let more sun through
 }
 [numthreads(32,1,1)] void Expand(uint3 g : SV_GroupID, uint i : SV_GroupIndex) { uint2 c = _Chunks[g.x + g.y * 60000u]; if (c.x & 0x80000000u) BurstPuff(c.x & 0x7fffffffu, c.y + i); else TrackPuff(c.x, c.y + i); }
 

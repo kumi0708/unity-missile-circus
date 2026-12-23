@@ -41,6 +41,7 @@ float W2(float2 p, int per, uint s, out float2 cell, out float rnd)
     [loop] for (int k = 0; k < 9; k++) { int2 o = int2(k % 3, k / 3) - 1; float3 h = F3(int3(i + o, 5), per, s); float2 v = o + h.xy - f; float e = dot(v, v); if (e < d) { d = e; cell = v; rnd = h.z; } }
     return sqrt(d);
 }
+float TowerWeight(float x) { return exp(16 * x) - 1; }
 struct CloudStamp { float2 a, b; float radius, height, type, pad; }; StructuredBuffer<CloudStamp> _Stamps; int _StampCount;
 [numthreads(8,8,1)] void Weather(uint3 id : SV_DispatchThreadID)
 {
@@ -50,27 +51,29 @@ struct CloudStamp { float2 a, b; float radius, height, type, pad; }; StructuredB
     float cob = 1 - W2(q * 26, 26, 301u, c, r); float cob2 = 1 - W2(q * 61, 61, 307u, c, r); float swell = saturate(PFbm(float3(p, .3), 5, 221u, 4) * .9 + .5);
     float relief = saturate(swell * .55 + (cob * .62 + cob2 * .38) * .62 - .12);
     // isolated towers: one candidate per cell, few are alive
-    float tw = 0, th = 0; [loop] for (int k = 0; k < 2; k++)
+    float3 tws = 0; [loop] for (int k = 0; k < 2; k++) // weighted union: where two towers meet, height and core distance blend instead of jumping (a jump shows as a torn vertical wall)
     {
         int per = k == 0 ? 10 : 17; float2 wq = p + float2(PFbm(float3(p, .8 + k * .1), 30, 241u + k, 3), PFbm(float3(p, .15 + k * .1), 30, 249u + k, 3)) * (k == 0 ? .016 : .010);
         float tur = 1 - W2(p * 53, 53, 431u + k, c, r), tur2 = 1 - W2(p * 97, 97, 439u + k, c, r); int2 ci = floor(wq * per); float2 cf = wq * per - ci;
         [loop] for (int j = 0; j < 9; j++) // union of neighbouring towers, never a hard cell border
         {
             int2 o = int2(j % 3, j / 3) - 1; float3 h = F3(int3(ci + o, 5), per, 401u + k * 7); if (h.z < (k == 0 ? .74 : .70)) continue; float b = saturate(1 - length(o + h.xy - cf) / lerp(.32, .52, frac(h.z * 191.7)));
-            b = saturate(b + (tur * .6 + tur2 * .4 - .55) * .5 * smoothstep(0, .25, b)); float hgt = lerp(.42, 1, frac(h.z * 57.3)) * (k == 0 ? 1 : .60) * lerp(.72, 1.06, tur); if (b * hgt > tw * th) { tw = b; th = hgt; }
+            b = saturate(b + (tur * .6 + tur2 * .4 - .55) * .5 * smoothstep(0, .25, b)); float hgt = lerp(.42, 1, frac(h.z * 57.3)) * (k == 0 ? 1 : .60) * lerp(.72, 1.06, tur); tws += float3(b, hgt, 1) * TowerWeight(b * hgt);
         }
     }
     float cover = saturate(PFbm(float3(p, .45), 7, 251u, 5) * 1.25 + .62);
     // art direction: clearings and raised towers written by the score, in metres on the wrapped map
     float2 wp = p + float2(PFbm(float3(p, .8), 30, 241u, 3), PFbm(float3(p, .15), 30, 249u, 3)) * .012; float t1 = 1 - W2(p * 53, 53, 431u, c, r), t2 = 1 - W2(p * 97, 97, 439u, c, r); const float M = 49152;
-    [loop] for (int ps = 0; ps < 2; ps++) [loop] for (int i = 0; i < _StampCount; i++)
+    float clearing = 1; float edge = PFbm(float3(p, .57), 40, 283u, 4);
+    [loop] for (int i = 0; i < _StampCount; i++)
     {
-        CloudStamp s = _Stamps[i]; bool tower = s.type > .5 && s.type < 1.5; if (tower != (ps == 0)) continue; float2 ab = s.b - s.a, d = wp * M - s.a; d -= round(d / M) * M; float h = saturate(dot(d, ab) / max(dot(ab, ab), 1)); float l = length(d - ab * h);
-        if (tower) { float b = saturate(1 - l / s.radius); b = saturate(b + (t1 * .6 + t2 * .4 - .55) * .5 * smoothstep(0, .25, b)); float hh = s.height * lerp(.72, 1.06, t1); if (b * hh > tw * th) { tw = b; th = hh; } }
-        else if (s.type < .5) { float k = smoothstep(s.radius * .8, s.radius * 1.15, l); tw *= k; }
+        CloudStamp s = _Stamps[i]; bool tower = s.type > .5 && s.type < 1.5; float2 ab = s.b - s.a, d = wp * M - s.a; d -= round(d / M) * M; float h = saturate(dot(d, ab) / max(dot(ab, ab), 1)); float l = length(d - ab * h);
+        if (tower) { float b = saturate(1 - l / s.radius); b = saturate(b + (t1 * .6 + t2 * .4 - .55) * .5 * smoothstep(0, .25, b)); float hh = s.height * lerp(.72, 1.06, t1); tws += float3(b, hh, 1) * TowerWeight(b * hh); }
+        else if (s.type < .5) clearing *= smoothstep(s.radius * .82, s.radius * 1.5, l + edge * s.radius * .35);
         else { float wob = PFbm(float3(p, .33), 24, 271u, 5) * .55 + PFbm(float3(p, .71), 90, 277u, 3) * .22; float k = smoothstep(s.radius * .25, s.radius * 1.25, l + wob * s.radius); cover *= lerp(.05, 1, k); relief *= lerp(.15, 1, k); }
     }
-    _Out2[id.xy] = float4(relief, tw, cover, th);
+    float tw = tws.z > 0 ? tws.x / tws.z : 0, th = tws.z > 0 ? tws.y / tws.z : 0;
+    _Out2[id.xy] = float4(relief, tw * clearing, cover, th);
 }
 float Hgt(float2 p) // sum of directional waves whose wave vectors are integers, therefore tileable
 {

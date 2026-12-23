@@ -1,263 +1,37 @@
 {
  "dir": "Reports/Captures/review",
- "shots": [
-  {
-   "file": "c_008.png",
-   "time": 8,
-   "style": "cel"
-  },
-  {
-   "file": "f_008.png",
-   "time": 8,
-   "ride": [
-    0,
-    -7,
-    3.2,
-    9,
-    0,
-    0.3,
-    1
-   ],
-   "fov": 46
-  },
-  {
-   "file": "c_016.png",
-   "time": 16,
-   "style": "cel"
-  },
-  {
-   "file": "f_016.png",
-   "time": 16,
-   "ride": [
-    0,
-    24,
-    -5,
-    -30,
-    0,
-    0,
-    30
-   ],
-   "fov": 52
-  },
-  {
-   "file": "c_028.png",
-   "time": 28,
-   "style": "cel"
-  },
-  {
-   "file": "f_028.png",
-   "time": 28,
-   "ride": [
-    0,
-    60,
-    40,
-    120,
-    0,
-    0,
-    -60
-   ],
-   "fov": 60
-  },
-  {
-   "file": "c_042.png",
-   "time": 42,
-   "style": "cel"
-  },
-  {
-   "file": "f_042.png",
-   "time": 42,
-   "ride": [
-    0,
-    -30,
-    14,
-    40,
-    0,
-    0,
-    0
-   ],
-   "fov": 62
-  },
-  {
-   "file": "c_055.png",
-   "time": 55,
-   "style": "cel"
-  },
-  {
-   "file": "f_055.png",
-   "time": 55,
-   "ride": [
-    0,
-    16,
-    -6,
-    24,
-    0,
-    0,
-    0
-   ],
-   "fov": 60
-  },
-  {
-   "file": "c_066.png",
-   "time": 66,
-   "style": "cel"
-  },
-  {
-   "file": "f_066.png",
-   "time": 66,
-   "ride": [
-    0,
-    -40,
-    30,
-    -70,
-    0,
-    0,
-    20
-   ],
-   "fov": 62
-  },
-  {
-   "file": "c_077.png",
-   "time": 77,
-   "style": "cel"
-  },
-  {
-   "file": "f_077.png",
-   "time": 77,
-   "ride": [
-    0,
-    -14,
-    8,
-    16,
-    0,
-    0,
-    0
-   ],
-   "fov": 44
-  },
-  {
-   "file": "c_088.png",
-   "time": 88,
-   "style": "cel"
-  },
-  {
-   "file": "f_088.png",
-   "time": 88,
-   "ride": [
-    0,
-    120,
-    160,
-    -200,
-    0,
-    0,
-    0
-   ],
-   "fov": 62
-  },
-  {
-   "file": "c_101.png",
-   "time": 101,
-   "style": "cel"
-  },
-  {
-   "file": "f_101.png",
-   "time": 101,
-   "pose": [
-    -3800,
-    5600,
-    -6600,
-    45,
-    -27
-   ],
-   "fov": 60
-  },
-  {
-   "file": "c_122.png",
-   "time": 122,
-   "style": "cel"
-  },
-  {
-   "file": "f_122.png",
-   "time": 122,
-   "pose": [
-    -700,
-    5200,
-    5200,
-    35,
-    4
-   ],
-   "fov": 60
-  },
-  {
-   "file": "c_143.png",
-   "time": 143,
-   "style": "cel"
-  },
-  {
-   "file": "f_143.png",
-   "time": 143,
-   "pose": [
-    2300,
-    12700,
-    4600,
-    0,
-    8
-   ],
-   "fov": 62
-  },
-  {
-   "file": "c_157.png",
-   "time": 157,
-   "style": "cel"
-  },
-  {
-   "file": "f_157.png",
-   "time": 157,
-   "pose": [
-    2000,
-    17600,
-    6400,
-    0,
-    -50
-   ],
-   "fov": 60
-  },
-  {
-   "file": "c_169.png",
-   "time": 169,
-   "style": "cel"
-  },
-  {
-   "file": "f_169.png",
-   "time": 169,
-   "pose": [
-    3100,
-    14500,
-    9000,
-    270,
-    0
-   ],
-   "fov": 70
-  },
-  {
-   "file": "c_178.png",
-   "time": 178,
-   "style": "cel"
-  },
-  {
-   "file": "f_178.png",
-   "time": 178,
-   "pose": [
-    3500,
-    14900,
-    7400,
-    317,
-    -10
-   ],
-   "fov": 46
-  }
- ],
  "width": 1280,
  "height": 720,
  "warm": 36,
- "json": false
+ "json": false,
+ "shots": [
+  {"file": "c_008.png", "time": 8, "style": "cel"},
+  {"file": "f_008.png", "time": 8, "ride": [0, -7, 3.2, 9, 0, 0.3, 1], "fov": 46},
+  {"file": "c_016.png", "time": 16, "style": "cel"},
+  {"file": "f_016.png", "time": 16, "ride": [0, 24, -5, -30, 0, 0, 30], "fov": 52},
+  {"file": "c_028.png", "time": 28, "style": "cel"},
+  {"file": "f_028.png", "time": 28, "ride": [0, 60, 40, 120, 0, 0, -60], "fov": 60},
+  {"file": "c_042.png", "time": 42, "style": "cel"},
+  {"file": "f_042.png", "time": 42, "ride": [0, -30, 14, 40, 0, 0, 0], "fov": 62},
+  {"file": "c_055.png", "time": 55, "style": "cel"},
+  {"file": "f_055.png", "time": 55, "ride": [0, 16, -6, 24, 0, 0, 0], "fov": 60},
+  {"file": "c_066.png", "time": 66, "style": "cel"},
+  {"file": "f_066.png", "time": 66, "ride": [0, -40, 30, -70, 0, 0, 20], "fov": 62},
+  {"file": "c_077.png", "time": 77, "style": "cel"},
+  {"file": "f_077.png", "time": 77, "ride": [0, -14, 8, 16, 0, 0, 0], "fov": 44},
+  {"file": "c_088.png", "time": 88, "style": "cel"},
+  {"file": "f_088.png", "time": 88, "ride": [0, 120, 160, -200, 0, 0, 0], "fov": 62},
+  {"file": "c_101.png", "time": 101, "style": "cel"},
+  {"file": "f_101.png", "time": 101, "pose": [-3800, 5600, -6600, 45, -27], "fov": 60},
+  {"file": "c_122.png", "time": 122, "style": "cel"},
+  {"file": "f_122.png", "time": 122, "pose": [-700, 5200, 5200, 35, 4], "fov": 60},
+  {"file": "c_143.png", "time": 143, "style": "cel"},
+  {"file": "f_143.png", "time": 143, "pose": [2300, 12700, 4600, 0, 8], "fov": 62},
+  {"file": "c_157.png", "time": 157, "style": "cel"},
+  {"file": "f_157.png", "time": 157, "pose": [2000, 17600, 6400, 0, -50], "fov": 60},
+  {"file": "c_169.png", "time": 169, "style": "cel"},
+  {"file": "f_169.png", "time": 169, "pose": [3100, 14500, 9000, 270, 0], "fov": 70},
+  {"file": "c_178.png", "time": 178, "style": "cel"},
+  {"file": "f_178.png", "time": 178, "pose": [3500, 14900, 7400, 317, -10], "fov": 46}
+ ]
 }

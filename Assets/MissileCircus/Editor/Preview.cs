@@ -47,6 +47,16 @@ namespace MissileCircus.Editor
             string outp = "Library/MCDev/img/" + G("out", "sheet") + ".jpg"; File.WriteAllBytes(outp, tex.EncodeToJPG(88)); UnityEngine.Object.DestroyImmediate(tex); return log + outp;
         }
 
+        /// Index, film time, position and size of every fireball, to aim a camera at one.
+        public static string Bursts() { var l = World().score.data.bursts; var o = new List<string>(); for (int i = 0; i < l.Count; i++) if (l[i].style == 0) o.Add(string.Format(CultureInfo.InvariantCulture, "{0} t={1:F2} pos={2:F0},{3:F0},{4:F0} size={5:F0}", i, TimeWarp.ToFilm(l[i].t0), l[i].pos.x, l[i].pos.y, l[i].pos.z, l[i].size)); return string.Join("\n", o); }
+
+        /// The three generated cloud noises side by side: shape, detail, weather map.
+        public static string Noise()
+        {
+            const int H = 640; var w = World(); w.Evaluate(8); var rt = new RenderTexture(H * 3, H, 0, UnityEngine.Experimental.Rendering.GraphicsFormat.R8G8B8A8_UNorm); rt.Create(); Shot("t=8 w=640 h=360 n=2 out=_s"); w.RenderNoise(rt, H);
+            RenderTexture.active = rt; var tex = new Texture2D(H * 3, H, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, H * 3, H), 0, 0); tex.Apply(); RenderTexture.active = null; string o = "Library/MCDev/img/noise.jpg"; File.WriteAllBytes(o, tex.EncodeToJPG(90)); UnityEngine.Object.DestroyImmediate(tex); rt.Release(); UnityEngine.Object.DestroyImmediate(rt); return o;
+        }
+
         static string Single(Dictionary<string, string> a)
         {
             string G(string k, string d) => a.TryGetValue(k, out var v) ? v : d;

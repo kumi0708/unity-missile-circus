@@ -4,70 +4,27 @@
  "height": 1080,
  "warm": 30,
  "json": false,
- "language": "ja",
  "shots": [
-  {
-   "file": "ui_welcome.png",
-   "time": 9.5,
-   "welcome": true,
-   "ui": "film"
-  },
-  {
-   "file": "ui_film.png",
-   "time": 42,
-   "ui": "film"
-  },
-  {
-   "file": "ui_explore.png",
-   "time": 66,
-   "ui": "explore",
-   "camera": "orbit",
-   "craft": 0
-  },
-  {
-   "file": "ui_studio.png",
-   "time": 101,
-   "ui": "studio",
-   "paths": true
-  },
-  {
-   "file": "ui_settings.png",
-   "time": 28,
-   "ui": "film",
-   "panel": "settings"
-  },
-  {
-   "file": "ui_help.png",
-   "time": 28,
-   "ui": "film",
-   "panel": "help"
-  },
-  {
-   "file": "ui_about_build.png",
-   "time": 88,
-   "ui": "film",
-   "panel": "about",
-   "tab": 0
-  },
-  {
-   "file": "ui_about_arch.png",
-   "time": 88,
-   "ui": "film",
-   "panel": "about",
-   "tab": 2
-  },
-  {
-   "file": "ui_photo.png",
-   "time": 16,
-   "ui": "film",
-   "panel": "photo"
-  },
-  {
-   "file": "ui_explore_en.png",
-   "time": 143,
-   "ui": "explore",
-   "camera": "overview",
-   "language": "en"
-  }
+  {"file": "ui_welcome_ja.png", "time": 9.5, "language": "ja", "welcome": true, "ui": "film"},
+  {"file": "ui_welcome_en.png", "time": 9.5, "language": "en", "welcome": true, "ui": "film"},
+  {"file": "ui_film_ja.png", "time": 45.4, "language": "ja", "ui": "film"},
+  {"file": "ui_film_en.png", "time": 45.4, "language": "en", "ui": "film"},
+  {"file": "ui_explore_ja.png", "time": 66, "language": "ja", "ui": "explore", "camera": "orbit", "craft": 0},
+  {"file": "ui_explore_en.png", "time": 66, "language": "en", "ui": "explore", "camera": "orbit", "craft": 0},
+  {"file": "ui_studio_ja.png", "time": 101, "language": "ja", "ui": "studio", "paths": true},
+  {"file": "ui_studio_en.png", "time": 101, "language": "en", "ui": "studio", "paths": true},
+  {"file": "ui_settings_ja.png", "time": 28, "language": "ja", "ui": "film", "panel": "settings"},
+  {"file": "ui_settings_en.png", "time": 28, "language": "en", "ui": "film", "panel": "settings"},
+  {"file": "ui_help_ja.png", "time": 28, "language": "ja", "ui": "film", "panel": "help"},
+  {"file": "ui_help_en.png", "time": 28, "language": "en", "ui": "film", "panel": "help"},
+  {"file": "ui_build_ja.png", "time": 88, "language": "ja", "ui": "film", "panel": "about", "tab": 0},
+  {"file": "ui_build_en.png", "time": 88, "language": "en", "ui": "film", "panel": "about", "tab": 0},
+  {"file": "ui_env_ja.png", "time": 88, "language": "ja", "ui": "film", "panel": "about", "tab": 1},
+  {"file": "ui_env_en.png", "time": 88, "language": "en", "ui": "film", "panel": "about", "tab": 1},
+  {"file": "ui_about_ja.png", "time": 88, "language": "ja", "ui": "film", "panel": "about", "tab": 2},
+  {"file": "ui_about_en.png", "time": 88, "language": "en", "ui": "film", "panel": "about", "tab": 2},
+  {"file": "ui_photo_ja.png", "time": 16, "language": "ja", "ui": "film", "panel": "photo"},
+  {"file": "ui_photo_en.png", "time": 16, "language": "en", "ui": "film", "panel": "photo"},
+  {"file": "ui_explore_overview_ja.png", "time": 143, "ui": "explore", "camera": "overview", "language": "ja"}
  ]
 }

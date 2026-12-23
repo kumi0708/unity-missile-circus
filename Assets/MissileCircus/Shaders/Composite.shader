@@ -39,7 +39,9 @@ Shader "Hidden/MissileCircus/Composite"
         if (cl.a < .6 && dc < op) t = dc; float2 z = SAMPLE_TEXTURE2D_LOD(_MCSmokeZ, s_linear_clamp_sampler, uv, 0).xy; if (z.y > .35) { float zs = z.x / z.y; if (zs < op) t = zs; }
         if (t < 0) discard; float3 p = dir * t; float4 a = mul(UNITY_MATRIX_UNJITTERED_VP, float4(p, 1)), b = mul(UNITY_MATRIX_PREV_VP, float4(p, 1)); float2 mv = a.xy / a.w - b.xy / b.w; mv.y = -mv.y; float4 o; EncodeMotionVector(mv * .5, o); return o;
     }
-    float4 FragSlice(V2F i) : SV_Target { float2 p = i.pos.xy / 256; float2 n = SAMPLE_TEXTURE3D_LOD(_MCNoiseBase, s_trilinear_repeat_sampler, float3(p, frac(_MCTime.x * .05)), 0).xy; float e = SAMPLE_TEXTURE3D_LOD(_MCNoiseDetail, s_trilinear_repeat_sampler, float3(p, frac(_MCTime.x * .05)), 0).x; return float4(MCRemap(n.x, .35, 1), n.y, e, 1); }
+    float _MCSliceSplit; // 0: the three noises as one colour picture for STUDIO, else the height of three separate panels (shape, detail, weather)
+    float4 FragSlice(V2F i) : SV_Target { if (_MCSliceSplit > 0) { float2 u = i.pos.xy / _MCSliceSplit; int k = (int)u.x; u = frac(u); if (k == 0) return float4(SAMPLE_TEXTURE3D_LOD(_MCNoiseBase, s_trilinear_repeat_sampler, float3(u, .3), 0).xxx, 1); if (k == 1) return float4(SAMPLE_TEXTURE3D_LOD(_MCNoiseDetail, s_trilinear_repeat_sampler, float3(u, .3), 0).xxx, 1); return float4(SAMPLE_TEXTURE2D_LOD(_MCWeather, s_trilinear_repeat_sampler, u, 0).xyz, 1); }
+        float2 p = i.pos.xy / 256; float2 n = SAMPLE_TEXTURE3D_LOD(_MCNoiseBase, s_trilinear_repeat_sampler, float3(p, frac(_MCTime.x * .05)), 0).xy; float e = SAMPLE_TEXTURE3D_LOD(_MCNoiseDetail, s_trilinear_repeat_sampler, float3(p, frac(_MCTime.x * .05)), 0).x; return float4(MCRemap(n.x, .35, 1), n.y, e, 1); }
     // Ink. Creases come from the normals, silhouettes from the curvature of depth, so a flat wing seen at a grazing angle draws no false line.
     TEXTURE2D_X(_MCNormal);
     float3 NormalAt(float2 px) { float4 n = LOAD_TEXTURE2D_X(_MCNormal, uint2(clamp(px, 0, _MCScreen.xy - 1))); return UnpackNormalOctQuadEncode(Unpack888ToFloat2(n.xyz) * 2 - 1); }

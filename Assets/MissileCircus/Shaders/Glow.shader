@@ -22,7 +22,7 @@ Shader "Hidden/MissileCircus/Glow"
         if (i.par.x < .5) v = k * k * (.35 + 2.2 * pow(k, 6)); // soft light
         else if (i.par.x < 1.5) { float x = q.x * .5 + .5; float w = lerp(.25, 1, x); float y = abs(q.y) / w; v = saturate(1 - y); v = v * v * smoothstep(0, .12, 1 - x) * pow(x, 1.6) * 2; } // plume, +axis is the nozzle
         else { float a = atan2(q.y, q.x); float st = pow(abs(cos(a * 2)), 60) * .5 + pow(abs(cos(a * 3 + .6)), 90) * .22; v = pow(k, 5) * 2 + st * k * k * .8; } // star
-        float d = LoadCameraDepth(i.pos.xy); if (d > 0) { float zs = LinearEyeDepth(d, _ZBufferParams); v *= saturate((zs - i.pos.w + i.par.z) / max(i.par.z, .01)); } if (MC_CEL) v = floor(saturate(v) * 3 + .5) / 3;
+        float d = LoadCameraDepth(i.pos.xy); if (d > 0) { float zs = LinearEyeDepth(d, _ZBufferParams); v *= saturate((zs - i.pos.w + i.par.z) / max(i.par.z, .01)); } if (MC_CEL) v = lerp(floor(saturate(v) * 3 + .5) / 3, v * .7, smoothstep(12, 30, i.par.w)); // flames in three steps; a flash as wide as a cloud would read as a disc, so it stays soft
         return float4(i.col.rgb * v * GetCurrentExposureMultiplier(), 0);
     }
     ENDHLSL
