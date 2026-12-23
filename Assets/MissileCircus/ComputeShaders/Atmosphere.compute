@@ -1,0 +1,93 @@
+#pragma kernel Transmittance
+#pragma kernel MultiScatter
+#pragma kernel SkyView
+#pragma kernel CloudVolume
+#pragma kernel AirVolume
+#pragma kernel SunCookie
+#pragma only_renderers d3d11
+#include "../Shaders/Clouds.hlsl"
+RWTexture2D<float4> _Out; RWTexture3D<float> _OutVol; RWTexture3D<float4> _OutAir; RWTexture3D<float2> _OutDist;
+float4x4 _CloudVolInv;
+
+[numthreads(8,8,1)] void Transmittance(uint3 id : SV_DispatchThreadID)
+{
+    float2 uv = (id.xy + .5) / float2(256, 64); float H = sqrt(RT * RT - RG * RG), rho = H * uv.y, r = sqrt(rho * rho + RG * RG);
+    float dmin = RT - r, dmax = rho + H, d = dmin + uv.x * (dmax - dmin); float mu = d == 0 ? 1 : clamp((H * H - rho * rho - d * d) / (2 * r * d), -1, 1);
+    float3 od = 0; const int N = 48; float dt = d / N;
+    for (int i = 0; i < N; i++) { float t = (i + .5) * dt; od += MCAir(sqrt(r * r + t * t + 2 * r * mu * t) - RG).ext * dt; }
+    _Out[id.xy] = float4(exp(-od), 1);
+}
+[numthreads(8,8,1)] void MultiScatter(uint3 id : SV_DispatchThreadID)
+{
+    float2 uv = (id.xy + .5) / 32.0; float muS = uv.x * 2 - 1, h = uv.y * 99 + .05; float3 sun = float3(sqrt(1 - muS * muS), muS, 0);
+    float3 L2 = 0, F = 0; const int D = 64;
+    for (int k = 0; k < D; k++)
+    {
+        float z = 1 - (2 * k + 1.0) / D, ph = k * 2.39996323; float s = sqrt(1 - z * z); float3 dir = float3(cos(ph) * s, z, sin(ph) * s);
+        float r = RG + h, tg = MCRaySphere(r, dir.y, RG), tmax = MCRaySphere(r, dir.y, RT); bool ground = dir.y < 0 && tg > 0 && r * r * (dir.y * dir.y - 1) + RG * RG > 0; if (ground) tmax = tg;
+        float3 T = 1; const int N = 20; float dt = tmax / N;
+        for (int i = 0; i < N; i++)
+        {
+            float t = (i + .4) * dt; float3 p = float3(0, r, 0) + dir * t; float rr = length(p); MCMedium m = MCAir(rr - RG); float mu = dot(p / rr, sun);
+            float3 sc = m.sR + m.sM, st = exp(-m.ext * dt), ii = (1 - st) / max(m.ext, 1e-7);
+            L2 += T * ii * MCSunT(rr - RG, mu) * sc * .0795775; F += T * ii * sc; T *= st;
+        }
+        if (ground) { float3 p = normalize(float3(0, r, 0) + dir * tmax); L2 += T * MCSunT(.01, dot(p, sun)) * saturate(dot(p, sun)) * .3 * .3183; }
+    }
+    L2 /= D; F /= D; _Out[id.xy] = float4(L2 / (1 - F), 1);
+}
+float3 MSAt(float h, float mu) { return SAMPLE_TEXTURE2D_LOD(_MCMultiScatter, s_linear_clamp_sampler, float2(mu * .5 + .5, h / 99), 0).rgb; }
+[numthreads(8,8,1)] void SkyView(uint3 id : SV_DispatchThreadID)
+{
+    float2 uv = float2(id.xy) / float2(191, 127); float r = RG + _MCAtmo.x; float hz = sqrt(max(0, r * r - RG * RG)) / r, beta = acos(hz), zh = PI - beta, vza;
+    if (uv.y < .5) { float c = 1 - 2 * uv.y; vza = zh * (1 - c * c); }
+    else { float c = uv.y * 2 - 1; vza = zh + beta * c * c; }
+    float muSu = _MCSunDir.y; float cosA = 1 - 2 * uv.x * uv.x; float2 s = normalize(_MCSunDir.xz + 1e-6), n = float2(-s.y, s.x); float2 h2 = s * cosA + n * sqrt(saturate(1 - cosA * cosA));
+    float3 dir = float3(sin(vza) * h2.x, cos(vza), sin(vza) * h2.y), sun = _MCSunDir.xyz; float c0 = dot(dir, sun), pr = MCPhaseR(c0), pm = MCPhaseM(c0);
+    float tmax = MCRaySphere(r, dir.y, RT); if (vza > zh) { float tg = MCRaySphere(r, dir.y, RG); if (tg > 0) tmax = tg; }
+    float3 L = 0, T = 1; const int N = 36; float tp = 0;
+    for (int i = 0; i < N; i++)
+    {
+        float a = (i + 1.0) / N, t1 = tmax * a * a, dt = t1 - tp, t = tp + dt * .4; tp = t1; float3 p = float3(0, r, 0) + dir * t; float rr = length(p), h = rr - RG; MCMedium m = MCAir(h); float mu = dot(p / rr, sun);
+        float3 sc = MCSunT(h, mu) * (m.sR * pr + m.sM * pm) + MSAt(h, mu) * (m.sR + m.sM); float3 st = exp(-m.ext * dt); L += T * sc * (1 - st) / max(m.ext, 1e-7); T *= st;
+    }
+    _Out[id.xy] = float4(max(L, 0), 1);
+}
+
+// Sun optical depth of the cloudscape in light space: w runs away from the sun, one accumulation per column.
+[numthreads(8,8,1)] void CloudVolume(uint3 id : SV_DispatchThreadID)
+{
+    uint3 dim; _OutVol.GetDimensions(dim.x, dim.y, dim.z); float od = 0, ds = _MCVolP.x * _MCCloudB.z;
+    for (uint z = 0; z < dim.z; z++)
+    {
+        float3 p = mul(_CloudVolInv, float4((id.xy + .5) / dim.xy, (z + .5) / dim.z, 1)).xyz; float y = MCAltitude(p); float d = 0;
+        if (y > _MCCloudA.x && y < MC_CLOUD_CEIL) d = MCCloudDensity(p, y, MCWeather(p.xz, 1.5), 2, 0) * 0.8;
+        _OutVol[uint3(id.xy, z)] = od; od += d * ds;
+    }
+}
+// Camera froxels: aerial perspective with volumetric shadows (rgb in-scatter, a transmittance), plus the normalised
+// depth distribution of the clouds which lets smoke particles be inserted inside the ray marched clouds.
+[numthreads(8,8,1)] void AirVolume(uint3 id : SV_DispatchThreadID)
+{
+    uint3 dim; _OutAir.GetDimensions(dim.x, dim.y, dim.z); float2 uv = (id.xy + .5) / dim.xy;
+    float3 far = ComputeWorldSpacePosition(uv, UNITY_RAW_FAR_CLIP_VALUE + 1e-7, UNITY_MATRIX_I_VP); float3 dir = normalize(far), sun = _MCSunDir.xyz, cam = MCCam();
+    float c0 = dot(dir, sun), pr = MCPhaseR(c0), pm = MCPhaseM(c0), ph = lerp(MCHG(c0, .76), MCHG(c0, .1), .45); float3 amb = MCAmbientSky(); float3 L = 0, T = 1; float Tc = 1, tp = 0; float jit = MCIGN(id.xy, fmod(_MCTime.z, 64));
+    for (uint z = 0; z < dim.z; z++)
+    {
+        float t1 = MCAirT((z + .5) / dim.z), dt = t1 - tp, t = tp + dt * jit; tp = t1; float3 p = cam + dir * t; float y = MCAltitude(p), h = MCAtmoKm(y), mu = sun.y; MCMedium m = MCAir(h);
+        float km = dt * .001; float haze = _MCAtmo.z * exp(-max(y - _MCCloudA.x, 0) / _MCAtmo.w) * smoothstep(-200, 900, y);
+        float sh = exp(-MCCloudOD(p)) * exp(-MCSmokeOD(p) * .7); float3 st = MCSunT(h, mu);
+        float3 sc = st * sh * (m.sR * pr + m.sM * pm + haze * ph) + MSAt(h, mu) * (m.sR + m.sM); sc *= _MCSunRad.rgb; sc += amb * haze * .5;
+        float3 ext = m.ext + haze, a = exp(-ext * km); L += T * sc * (1 - a) / max(ext, 1e-7); T *= a;
+        _OutAir[uint3(id.xy, z)] = float4(L, dot(T, .3333));
+        float d = 0; if (y > _MCCloudA.x && y < MC_CLOUD_CEIL && Tc > .003) d = MCCloudDensity(p, y, MCWeather(p.xz, 0), 1, 0);
+        Tc *= exp(-d * _MCCloudB.z * dt); _OutDist[uint3(id.xy, z)] = float2(1 - Tc, Tc);
+    }
+}
+
+// What the sun looks like through cloud and smoke, on a plane through the subject. HDRP uses it as the light's cookie.
+float4 _CookieO, _CookieU, _CookieV; RWTexture2D<float4> _OutCookie;
+[numthreads(8,8,1)] void SunCookie(uint3 id : SV_DispatchThreadID)
+{
+    float2 q = (id.xy + .5) / 256 - .5; float3 p = _CookieO.xyz + _CookieU.xyz * q.x + _CookieV.xyz * q.y; float od = MCCloudOD(p) * .8 + MCSmokeOD(p); float t = exp(-od) * .85 + exp(-od * .3) * .15; _OutCookie[id.xy] = float4(t.xxx, 1);
+}

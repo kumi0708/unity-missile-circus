@@ -1,0 +1,83 @@
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Build.Reporting;
+using UnityEngine;
+using Debug = UnityEngine.Debug;
+
+namespace MissileCircus.Editor
+{
+    public static class Build
+    {
+        public const string InfoPath = Setup.Root + "/Generated/BuildInfo.json";
+
+        static string Arg(string key, string fallback)
+        {
+            var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, key);
+            return i >= 0 && i + 1 < a.Length ? a[i + 1] : fallback;
+        }
+
+        /// Entry point for Scripts/build.ps1.
+        public static void BuildWindows()
+        {
+            string error = Run(Arg("-mcConfig", "Release") == "Development");
+            if (error != null) { Debug.LogError("[Build] " + error); EditorApplication.Exit(1); }
+        }
+
+        public static string Run(bool development)
+        {
+            WriteInfo(development);
+            Setup.Configure();
+            string dir = "Builds/" + (development ? "Development" : "Release");
+            Directory.CreateDirectory(dir);
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = new[] { Setup.ScenePath },
+                locationPathName = dir + "/" + Setup.Product + ".exe",
+                target = BuildTarget.StandaloneWindows64,
+                options = development ? BuildOptions.Development : BuildOptions.None
+            });
+            Debug.Log($"[Build] {report.summary.result} {report.summary.totalTime} {report.summary.totalSize / 1048576} MB");
+            if (report.summary.result != BuildResult.Succeeded) return "Build " + report.summary.result + " errors=" + report.summary.totalErrors;
+            File.Copy(InfoPath, dir + "/BuildInfo.json", true);
+            return null;
+        }
+
+        static string Exec(string file, string args)
+        {
+            try
+            {
+                using var p = Process.Start(new ProcessStartInfo(file, args) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true });
+                string o = p.StandardOutput.ReadToEnd().Trim(); p.WaitForExit(8000);
+                return p.ExitCode == 0 && o.Length > 0 ? o : null;
+            }
+            catch { return null; }
+        }
+
+        public static void WriteInfo(bool development)
+        {
+            string hdrp = UnityEditor.PackageManager.PackageInfo.FindForPackageName("com.unity.render-pipelines.high-definition")?.version;
+            string commit = Exec("git", "rev-parse --short=12 HEAD");
+            if (commit != null && Exec("git", "status --porcelain -- Assets Packages ProjectSettings") != null) commit += "+local";
+            var info = new BuildInfo
+            {
+                version = PlayerSettings.bundleVersion,
+                buildTimeUtc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss 'UTC'"),
+                commit = commit ?? "N/A",
+                configuration = development ? "Development" : "Release",
+                platform = "Windows x64",
+                unityVersion = Application.unityVersion,
+                hdrpVersion = hdrp ?? "N/A",
+                unityCliVersion = Exec("unity", "--version") ?? "N/A",
+                scriptingBackend = PlayerSettings.GetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone).ToString(),
+                graphicsApis = string.Join(", ", PlayerSettings.GetGraphicsAPIs(BuildTarget.StandaloneWindows64).Select(x => x.ToString())),
+                colorSpace = PlayerSettings.colorSpace.ToString()
+            };
+            Directory.CreateDirectory(Path.GetDirectoryName(InfoPath));
+            File.WriteAllText(InfoPath, JsonUtility.ToJson(info, true));
+            AssetDatabase.ImportAsset(InfoPath);
+        }
+    }
+}

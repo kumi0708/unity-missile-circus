@@ -1,0 +1,3 @@
+{ "name": "MissileCircus.Runtime", "rootNamespace": "MissileCircus",
+  "references": ["Unity.RenderPipelines.HighDefinition.Runtime","Unity.RenderPipelines.Core.Runtime","Unity.InputSystem","Unity.Burst","Unity.Collections","Unity.Mathematics"],
+  "allowUnsafeCode": true, "autoReferenced": true }

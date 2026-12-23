@@ -1,0 +1,36 @@
+// Procedural six-way lighting atlas: every tile is a small volume of billowing density, lit from the six axes by prefix sums.
+#pragma kernel Density
+#pragma kernel SumX
+#pragma kernel SumY
+#pragma kernel SumZ
+#pragma kernel Integrate
+#pragma only_renderers d3d11
+#define N 96
+RWTexture3D<float> _D; RWTexture3D<float2> _SX, _SY, _SZ; Texture3D<float> _DT; Texture3D<float2> _TX, _TY, _TZ; SamplerState s_linear_clamp_sampler;
+RWTexture2D<float4> _A, _B; int _Tile, _TilePx, _Cols;
+uint3 H3(int3 c) { uint3 v = uint3(c) * 1664525u + 1013904223u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; v ^= v >> 16; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; return v; }
+float3 F3(int3 c) { return float3(H3(c) & 0xffffffu) / 16777215.0; }
+float Wor(float3 p) { int3 i = floor(p); float3 f = p - i; float d = 9; [loop] for (int k = 0; k < 27; k++) { int3 o = int3(k % 3, (k / 3) % 3, k / 9) - 1; float3 v = o + F3(i + o + 512) - f; d = min(d, dot(v, v)); } return 1 - sqrt(min(d, 1)); }
+float Val(float3 p) { int3 i = floor(p); float3 f = p - i; f = f * f * (3 - 2 * f); float r = 0; for (int k = 0; k < 8; k++) { int3 o = int3(k & 1, (k >> 1) & 1, k >> 2); float3 w = lerp(1 - f, f, o); r += F3(i + o + 900).x * w.x * w.y * w.z; } return r; }
+[numthreads(4,4,4)] void Density(uint3 id : SV_DispatchThreadID)
+{
+    float3 p = (id + .5) / N * 2 - 1; float3 s = F3(int3(_Tile, 17, 5)) * 60 + _Tile * 7.31; float3 q = p + (float3(Val(p * 2.2 + s), Val(p * 2.2 + s + 19), Val(p * 2.2 + s + 37)) - .5) * .55;
+    float b = Wor(q * 1.9 + s) * .55 + Wor(q * 4.1 + s.zxy) * .28 + Wor(q * 8.7 + s.yzx) * .13 + Wor(q * 17.3 + s) * .06; float r = length(p * float3(1, 1, 1));
+    float v = saturate(1 - r * 1.06); float d = saturate((b - (1 - pow(v, .62)) * .86) * 3.1) * smoothstep(1, .82, r); _D[id] = d;
+}
+#define STEP (7.5 / N)
+[numthreads(8,8,1)] void SumX(uint3 id : SV_DispatchThreadID) { float a = 0; int i; for (i = 0; i < N; i++) { _SX[uint3(i, id.xy)] = float2(a, 0); a += _D[uint3(i, id.xy)] * STEP; } a = 0; for (i = N - 1; i >= 0; i--) { float o = _SX[uint3(i, id.xy)].x; _SX[uint3(i, id.xy)] = float2(o, a); a += _D[uint3(i, id.xy)] * STEP; } }
+[numthreads(8,8,1)] void SumY(uint3 id : SV_DispatchThreadID) { float a = 0; int i; for (i = 0; i < N; i++) { _SY[uint3(id.x, i, id.y)] = float2(a, 0); a += _D[uint3(id.x, i, id.y)] * STEP; } a = 0; for (i = N - 1; i >= 0; i--) { float o = _SY[uint3(id.x, i, id.y)].x; _SY[uint3(id.x, i, id.y)] = float2(o, a); a += _D[uint3(id.x, i, id.y)] * STEP; } }
+[numthreads(8,8,1)] void SumZ(uint3 id : SV_DispatchThreadID) { float a = 0; int i; for (i = 0; i < N; i++) { _SZ[uint3(id.xy, i)] = float2(a, 0); a += _D[uint3(id.xy, i)] * STEP; } a = 0; for (i = N - 1; i >= 0; i--) { float o = _SZ[uint3(id.xy, i)].x; _SZ[uint3(id.xy, i)] = float2(o, a); a += _D[uint3(id.xy, i)] * STEP; } }
+float E(float od) { return exp(-od) * .72 + exp(-od * .25) * .28; } // single plus an octave of multiple scattering
+[numthreads(8,8,1)] void Integrate(uint3 id : SV_DispatchThreadID)
+{
+    if (any(id.xy >= (uint)_TilePx)) return; float2 uv = (id.xy + .5) / _TilePx; float T = 1; float3 a = 0, b = 0; float heat = 0;
+    for (int i = 0; i < N; i++) // the viewer sits at -z
+    {
+        float3 u = float3(uv, (i + .5) / N); float d = _DT.SampleLevel(s_linear_clamp_sampler, u, 0); if (d <= 0) continue; float al = 1 - exp(-d * STEP * 2.6);
+        float2 x = _TX.SampleLevel(s_linear_clamp_sampler, u, 0), y = _TY.SampleLevel(s_linear_clamp_sampler, u, 0), z = _TZ.SampleLevel(s_linear_clamp_sampler, u, 0);
+        a += T * al * float3(E(x.y), E(y.y), E(z.y)); b += T * al * float3(E(x.x), E(y.x), E(z.x)); heat += T * al * saturate(d * 1.4 - .3) * exp(-z.x * .8); T *= 1 - al;
+    }
+    float al2 = 1 - T; uint2 o = uint2(_Tile % _Cols, _Tile / _Cols) * _TilePx + id.xy; float k = 1 / max(al2, 1e-3); _A[o] = float4(saturate(a * k), al2); _B[o] = float4(saturate(b * k), saturate(heat * k * 1.6));
+}

@@ -1,0 +1,3 @@
+{ "name": "MissileCircus.Editor", "rootNamespace": "MissileCircus.Editor",
+  "references": ["MissileCircus.Runtime","Unity.RenderPipelines.HighDefinition.Runtime","Unity.RenderPipelines.HighDefinition.Editor","Unity.RenderPipelines.Core.Runtime","Unity.RenderPipelines.Core.Editor","Unity.Mathematics","Unity.Collections"],
+  "includePlatforms": ["Editor"], "allowUnsafeCode": true }

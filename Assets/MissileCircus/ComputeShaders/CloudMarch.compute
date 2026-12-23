@@ -1,0 +1,54 @@
+#pragma kernel March
+#pragma kernel Resolve
+#pragma only_renderers d3d11
+#include "../Shaders/Clouds.hlsl"
+RWTexture2D<float4> _OutCol; RWTexture2D<float> _OutDepth;
+Texture2D<float4> _CurCol, _HistCol; Texture2D<float> _CurDepth;
+
+float3 RayDir(float2 uv) { return normalize(ComputeWorldSpacePosition(uv, 1e-7, UNITY_MATRIX_I_VP)); }
+
+[numthreads(8,8,1)] void March(uint3 id : SV_DispatchThreadID)
+{
+    float2 uv = (id.xy + .5) * _MCCloudRes.zw; float3 dir = RayDir(uv), cam = MCCam(), sun = _MCSunDir.xyz; float ceil = MC_CLOUD_CEIL, base = _MCCloudA.x;
+    float jit = MCIGN(id.xy, fmod(_MCTime.z, 64)); float t = 0, tEnd = 130000;
+    if (cam.y > ceil) { float b = dir.y, c = cam.y - ceil, a = MC_INV2R * dot(dir.xz, dir.xz); float disc = b * b - 4 * a * c; if (b >= 0 || disc < 0) tEnd = -1; else { float s = sqrt(disc); t = (-b - s) / (2 * a); tEnd = min(tEnd, (-b + s) / (2 * a)); } }
+    else if (cam.y < base) { if (dir.y <= 0.002) tEnd = -1; else t = (base - cam.y) / dir.y; }
+    float3 S = 0; float T = 1, wd = 0, ws = 0;
+    if (tEnd > 0)
+    {
+        float cosT = dot(dir, sun), sig = _MCCloudB.z; float3 amb = MCAmbientSky(); float q = _MCCloudC.w; int N = (int)(128 * q); float k = 0.021 / q;
+        float dt = max(14 / q, t * k), stride = 0, fine = 0; t += dt * jit;
+        [loop] for (int i = 0; i < N && t < tEnd; i++)
+        {
+            float3 p = cam + dir * t; float y = MCAltitude(p); dt = clamp(t * k, 14 / q, 1500); if (y > ceil && dir.y > 0) break; if (y < base - 40 && dir.y < 0) break;
+            float lod = clamp(log2(max(t, 1) / 6000), 0, 4); float4 w = MCWeather(p.xz, lod); float clear = MCClearance(y, w); if (clear > 0 && t > fine) { stride = max(dt * .8, clear); t += stride; continue; }
+            if (stride > dt * 1.6) { fine = t; t -= stride - dt * (.3 + jit); stride = 0; continue; } // overshot into a cloud: walk the last stride again finely
+            float fade = saturate(1.2 - t / 14000); float d = MCCloudDensity(p, y, w, lod > .8 ? 1 : 0, fade);
+            if (d > .002)
+            {
+                float se = d * sig; float od = MCCloudOD(p) + MCSmokeOD(p) * .6;
+                // two short taps restore the detail the light volume cannot carry
+                float3 p1 = p + sun * 45, p2 = p + sun * 130; od += (MCCloudDensity(p1, MCAltitude(p1), w, 1, .6) * 60 + MCCloudDensity(p2, MCAltitude(p2), MCWeather(p2.xz, lod), 1, 0) * 110) * sig;
+                float3 st = MCSunT(MCAtmoKm(y), sun.y) * _MCSunRad.rgb; float ph = MCCloudPhase(cosT, od);
+                float below; MCProfile(y, w, below); float ao = lerp(.45, 1, exp(-below * .0036)) * lerp(.55, 1, saturate((y - base) / 500));
+                float3 bounce = st * saturate(sun.y + .12) * .05; float3 li = st * ph * 2.1 + (amb * .62 + bounce) * ao * lerp(1.12, .62, saturate(d * 1.15));
+                if (MC_CEL) { float lit = exp(-od * .42) * lerp(.85, 1.15, saturate(cosT * .5 + .5)); float a = saturate(1 - below / 700); float3 hi = st * .115 + amb * .24, mid = st * .058 + amb * .30, lo = st * .018 + amb * .27; li = MCToon3(lit * .75 + a * .22, lo, mid, hi, .05); }
+                for (int l = 0; l < (int)_MCFocus.w; l++) { float3 dl = _MCLightPos[l].xyz - p; float r2 = dot(dl, dl), rr = _MCLightPos[l].w; li += _MCLightCol[l].rgb * exp(-sqrt(r2) * .0045) / (r2 + rr * rr) * .16; }
+                float a = 1 - exp(-se * dt); S += T * li * a; ws += T * a; wd += T * a * t; T *= 1 - a; if (T < .012) { T = 0; break; }
+            }
+            t += dt;
+        }
+    }
+    _OutCol[id.xy] = float4(S, T); _OutDepth[id.xy] = ws > 1e-4 ? wd / ws : 130000;
+}
+
+[numthreads(8,8,1)] void Resolve(uint3 id : SV_DispatchThreadID)
+{
+    int2 px = id.xy, hi = int2(_MCCloudRes.xy) - 1; float4 c = _CurCol[px], m = 0, m2 = 0; float d = _CurDepth[px], dn = d;
+    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { int2 q = clamp(px + int2(x, y), 0, hi); float4 v = _CurCol[q]; m += v; m2 += v * v; dn = min(dn, _CurDepth[q]); }
+    m /= 9; float4 sd = sqrt(max(m2 / 9 - m * m, 0)); float2 uv = (px + .5) * _MCCloudRes.zw;
+    float4 pc = mul(UNITY_MATRIX_PREV_VP, float4(RayDir(uv) * min(dn, 60000), 1)); float2 pu = pc.xy / pc.w * .5 + .5; pu.y = 1 - pu.y;
+    bool ok = _MCTime.w > .5 && pc.w > 0 && all(pu > 0) && all(pu < 1); float4 o = c;
+    if (ok) { float4 h = _HistCol.SampleLevel(s_linear_clamp_sampler, pu, 0); h = clamp(h, m - sd * 1.35, m + sd * 1.35); o = lerp(h, c, .11); } else o = m;
+    _OutCol[px] = max(o, 0); _OutDepth[px] = d;
+}

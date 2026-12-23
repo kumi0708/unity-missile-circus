@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 730d4b5f3d2a38349a751057602c852d, type: 3}
+  m_Name: CircusAssets
+  m_EditorClassIdentifier: MissileCircus.Runtime::MissileCircus.CircusAssets
+  shaders:
+  - {fileID: 4800000, guid: efdac7c22077e6a459a07dcd50dad898, type: 3}
+  - {fileID: 4800000, guid: 90996e72abaa9634dba09dadbf0ced07, type: 3}
+  - {fileID: 4800000, guid: 40995e23b27907e4480f4b5553c44409, type: 3}
+  - {fileID: 4800000, guid: a7c24073c65430040ad286afe4f6cd61, type: 3}
+  - {fileID: 4800000, guid: d68ae34f1f1a8254899bbf24f0c11187, type: 3}
+  - {fileID: 4800000, guid: 82d91002e2cd6204e814c40e5a4ab657, type: 3}
+  computes:
+  - {fileID: 7200000, guid: af7bf20220f38f7469a092d5648325a7, type: 3}
+  - {fileID: 7200000, guid: 0a4fb33da2ca795458605201be733786, type: 3}
+  - {fileID: 7200000, guid: 2504a28cb0a7ef642bba0daf592eb8d9, type: 3}
+  - {fileID: 7200000, guid: 3a8f2008aa81da746945829b97113589, type: 3}
+  - {fileID: 7200000, guid: d0eccaf32acd32f4da7d1d028ad2f8a7, type: 3}
+  clips: []
+  theme: {fileID: -4733365628477956816, guid: c409d22a784dbd54fa8db8a304d37699, type: 3}
+  style: {fileID: 0}
+  thumbnails: []
+  buildInfo: {fileID: 0}

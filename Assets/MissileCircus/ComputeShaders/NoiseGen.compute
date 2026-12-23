@@ -1,0 +1,83 @@
+// One-time generation of every texture the sky needs. All noises tile.
+#pragma kernel Base
+#pragma kernel Detail
+#pragma kernel Weather
+#pragma kernel Wave
+#pragma only_renderers d3d11
+RWTexture3D<float4> _Out3; RWTexture2D<float4> _Out2; int _Seed;
+uint3 H3(int3 c, int per, uint s) { c = ((c % per) + per) % per; uint3 v = uint3(c) * 1664525u + 1013904223u + s * 374761393u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; v ^= v >> 16; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; return v; }
+float3 F3(int3 c, int per, uint s) { return float3(H3(c, per, s) & 0xffffffu) / 16777215.0; }
+float Perlin(float3 p, int per, uint s)
+{
+    int3 i = floor(p); float3 f = p - i, u = f * f * f * (f * (f * 6 - 15) + 10); float r[8];
+    [unroll] for (int k = 0; k < 8; k++) { int3 o = int3(k & 1, (k >> 1) & 1, k >> 2); float3 g = F3(i + o, per, s) * 2 - 1; r[k] = dot(normalize(g + 1e-4), f - o); }
+    return lerp(lerp(lerp(r[0], r[1], u.x), lerp(r[2], r[3], u.x), u.y), lerp(lerp(r[4], r[5], u.x), lerp(r[6], r[7], u.x), u.y), u.z);
+}
+float Worley(float3 p, int per, uint s) // 1 at feature points, 0 between: billows
+{
+    int3 i = floor(p); float3 f = p - i; float d = 9;
+    [loop] for (int k = 0; k < 27; k++) { int3 o = int3(k % 3, (k / 3) % 3, k / 9) - 1; float3 v = o + F3(i + o, per, s) - f; d = min(d, dot(v, v)); }
+    return 1 - saturate(sqrt(d));
+}
+float WFbm(float3 p, int per, uint s) { return Worley(p * per, per, s) * .625 + Worley(p * per * 2, per * 2, s + 1) * .25 + Worley(p * per * 4, per * 4, s + 2) * .125; }
+float PFbm(float3 p, int per, uint s, int oct) { float a = 1, r = 0, n = 0; for (int k = 0; k < oct; k++) { r += a * Perlin(p * per, per, s + k); n += a; a *= .5; per *= 2; } return r / n; }
+float Rm(float x, float a, float b, float c, float d) { return c + saturate((x - a) / (b - a)) * (d - c); }
+
+[numthreads(4,4,4)] void Base(uint3 id : SV_DispatchThreadID)
+{
+    float3 p = (id + .5) / 128.0; float pf = saturate(PFbm(p, 4, 11u + _Seed, 6) * 1.1 + .5);
+    float w = WFbm(p, 4, 31u + _Seed), w2 = WFbm(p, 7, 47u + _Seed);
+    float pw = Rm(pf, 0, 1, w, 1); _Out3[id] = float4(saturate(pw * 1.08 - .04), saturate(w2 * 1.15), 0, 1);
+}
+[numthreads(4,4,4)] void Detail(uint3 id : SV_DispatchThreadID)
+{
+    float3 p = (id + .5) / 64.0; float3 c = float3(PFbm(p, 4, 71u, 2), PFbm(p, 4, 83u, 2), PFbm(p, 4, 97u, 2)) * .055;
+    _Out3[id] = float4(saturate(WFbm(p + c, 4, 101u + _Seed) * 1.2), saturate(PFbm(p, 6, 131u, 4) + .5), 0, 1);
+}
+float W2(float2 p, int per, uint s, out float2 cell, out float rnd)
+{
+    int2 i = floor(p); float2 f = p - i; float d = 9; cell = 0; rnd = 0;
+    [loop] for (int k = 0; k < 9; k++) { int2 o = int2(k % 3, k / 3) - 1; float3 h = F3(int3(i + o, 5), per, s); float2 v = o + h.xy - f; float e = dot(v, v); if (e < d) { d = e; cell = v; rnd = h.z; } }
+    return sqrt(d);
+}
+struct CloudStamp { float2 a, b; float radius, height, type, pad; }; StructuredBuffer<CloudStamp> _Stamps; int _StampCount;
+[numthreads(8,8,1)] void Weather(uint3 id : SV_DispatchThreadID)
+{
+    float2 p = (id.xy + .5) / 1024.0; float2 c; float r;
+    float2 q = p + float2(PFbm(float3(p, .1), 6, 201u, 3), PFbm(float3(p, .6), 6, 211u, 3)) * .035;
+    // stratocumulus cobbles of two sizes over long swells
+    float cob = 1 - W2(q * 26, 26, 301u, c, r); float cob2 = 1 - W2(q * 61, 61, 307u, c, r); float swell = saturate(PFbm(float3(p, .3), 5, 221u, 4) * .9 + .5);
+    float relief = saturate(swell * .55 + (cob * .62 + cob2 * .38) * .62 - .12);
+    // isolated towers: one candidate per cell, few are alive
+    float tw = 0, th = 0; [loop] for (int k = 0; k < 2; k++)
+    {
+        int per = k == 0 ? 10 : 17; float2 wq = p + float2(PFbm(float3(p, .8 + k * .1), 30, 241u + k, 3), PFbm(float3(p, .15 + k * .1), 30, 249u + k, 3)) * (k == 0 ? .016 : .010);
+        float tur = 1 - W2(p * 53, 53, 431u + k, c, r), tur2 = 1 - W2(p * 97, 97, 439u + k, c, r); int2 ci = floor(wq * per); float2 cf = wq * per - ci;
+        [loop] for (int j = 0; j < 9; j++) // union of neighbouring towers, never a hard cell border
+        {
+            int2 o = int2(j % 3, j / 3) - 1; float3 h = F3(int3(ci + o, 5), per, 401u + k * 7); if (h.z < (k == 0 ? .74 : .70)) continue; float b = saturate(1 - length(o + h.xy - cf) / lerp(.32, .52, frac(h.z * 191.7)));
+            b = saturate(b + (tur * .6 + tur2 * .4 - .55) * .5 * smoothstep(0, .25, b)); float hgt = lerp(.42, 1, frac(h.z * 57.3)) * (k == 0 ? 1 : .60) * lerp(.72, 1.06, tur); if (b * hgt > tw * th) { tw = b; th = hgt; }
+        }
+    }
+    float cover = saturate(PFbm(float3(p, .45), 7, 251u, 5) * 1.25 + .62);
+    // art direction: clearings and raised towers written by the score, in metres on the wrapped map
+    float2 wp = p + float2(PFbm(float3(p, .8), 30, 241u, 3), PFbm(float3(p, .15), 30, 249u, 3)) * .012; float t1 = 1 - W2(p * 53, 53, 431u, c, r), t2 = 1 - W2(p * 97, 97, 439u, c, r); const float M = 49152;
+    [loop] for (int ps = 0; ps < 2; ps++) [loop] for (int i = 0; i < _StampCount; i++)
+    {
+        CloudStamp s = _Stamps[i]; bool tower = s.type > .5 && s.type < 1.5; if (tower != (ps == 0)) continue; float2 ab = s.b - s.a, d = wp * M - s.a; d -= round(d / M) * M; float h = saturate(dot(d, ab) / max(dot(ab, ab), 1)); float l = length(d - ab * h);
+        if (tower) { float b = saturate(1 - l / s.radius); b = saturate(b + (t1 * .6 + t2 * .4 - .55) * .5 * smoothstep(0, .25, b)); float hh = s.height * lerp(.72, 1.06, t1); if (b * hh > tw * th) { tw = b; th = hh; } }
+        else if (s.type < .5) { float k = smoothstep(s.radius * .8, s.radius * 1.15, l); tw *= k; }
+        else { float k = smoothstep(s.radius * .55, s.radius * 1.2, l + (t1 - .5) * s.radius * .5); cover *= lerp(.15, 1, k); relief *= lerp(.3, 1, k); }
+    }
+    _Out2[id.xy] = float4(relief, tw, cover, th);
+}
+float Hgt(float2 p) // sum of directional waves whose wave vectors are integers, therefore tileable
+{
+    float h = 0; for (int k = 0; k < 48; k++) { float3 r = F3(int3(k, 3, 9), 4096, 501u); float m = lerp(2, 34, pow(r.x, 1.5)); float a = (r.y - .5) * 2.4 + .5; float2 kv = round(float2(cos(a), sin(a)) * m); float w = dot(kv, p) * 6.2831853 + r.z * 6.2831853; float s = sin(w) * .5 + .5; h += pow(s, 1.7) / (m * 1.25 + 3); } return h;
+}
+[numthreads(8,8,1)] void Wave(uint3 id : SV_DispatchThreadID)
+{
+    float2 p = (id.xy + .5) / 512.0; float e = 1 / 512.0; float h = Hgt(p); float2 g = float2(Hgt(p + float2(e, 0)) - h, Hgt(p + float2(0, e)) - h) / e;
+    float cir = PFbm(float3(p.x * 1 + PFbm(float3(p, .2), 4, 263u, 2) * .1, p.y * 1, .7), 5, 261u, 6); cir = saturate(cir * 1.8 + .25) * saturate(PFbm(float3(p, .9), 3, 271u, 3) * 2 + .5);
+    _Out2[id.xy] = float4(g * .05 + .5, h * .3, cir);
+}
