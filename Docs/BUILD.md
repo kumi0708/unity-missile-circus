@@ -77,7 +77,7 @@ EditMode、PlayMode、Player内の自己テストを順に実行します。実�
 | `--demo-benchmark`、`--demo-duration`、`--demo-warmup`、`--demo-runs` | 保存先、秒、秒、回数 |
 | `--demo-sequence`、`--demo-fps` | 全コマの保存先フォルダ、1秒あたりのコマ数。`--demo-time` と `--demo-duration` で範囲を指定 |
 | `--demo-settle` | 書き出しでカットの直後に描き直す回数。初期値12。0にすると、通常再生と同じ最初の1コマをそのまま保存 |
-| `--demo-soak` | 連続動作の確認。`--demo-duration` で長さを指定 |
+| `--demo-soak` | 連続動作の確認。`--demo-duration` で長さを指定。`--demo-soak-every` で操作の間隔(秒)、`--demo-soak-only` で操作の種類(`style`、`quality`、`seek` など)を絞れます |
 | `--demo-self-test` | 自己テスト |
 
 終了コードは、0が正常、2が引数の誤り、3が許可していない保存先、4が処理の失敗、5が自己テストの不合格、6が例外です。書き込み先は、実行フォルダ、アプリのフォルダ、アプリの設定フォルダ、写真フォルダに限っています。

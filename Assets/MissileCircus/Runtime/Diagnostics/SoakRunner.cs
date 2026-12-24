@@ -12,11 +12,13 @@ namespace MissileCircus
     /// Loops the show for a long time, disturbs it the way a visitor would once per lap, and records memory and frame times so that a leak shows as a slope.
     public sealed class SoakRunner
     {
+        /// What a visitor does, one move per interval. A single kind can be repeated quickly to find which one a growing number belongs to.
+        public static readonly string[] Moves = { "camera", "cel", "cinematic", "medium", "high", "reverse", "style", "quality", "seek", "none" };
         readonly CircusApp app; public SoakRunner(CircusApp a) => app = a;
         struct Row { public double t, film, ms, p99; public long alloc, reserved, mono, gfx, gpuBuffers; public int errors; public string note; }
         static string F(double v) => double.IsNaN(v) || double.IsInfinity(v) ? "null" : v.ToString("0.###", CultureInfo.InvariantCulture);
 
-        public IEnumerator Run(string path, double seconds, double every, Action<string> done)
+        public IEnumerator Run(string path, double seconds, double every, int only, Action<string> done)
         {
             var rows = new List<Row>(); var c = app.clock; c.Loop = true; c.SetSpeed(1.0); c.Jump(0); c.Play(); double begin = Time.realtimeSinceStartupAsDouble, next = begin + every, disturb = begin + every * .5; int step = 0; string note = "", error = null; var ms = new List<float>(8192); double last = begin; bool stoppedMoves = true; int laps = 0; double prevFilm = 0;
             while (last - begin < seconds)
@@ -24,7 +26,7 @@ namespace MissileCircus
                 yield return null; double now = Time.realtimeSinceStartupAsDouble; ms.Add((float)((now - last) * 1000)); last = now; if (c.Time < prevFilm - 100) laps++; prevFilm = c.Time;
                 if (now >= disturb)
                 {
-                    disturb += every; switch (step++ % 6)
+                    disturb += every; step++; switch (only >= 0 ? only : (step - 1) % 6)
                     {
                         case 0: // the show stops, the camera keeps flying
                             { c.Pause(); double at = c.Time; app.rig.SetMode(CameraMode.Free); yield return null; var p = app.rig.position; for (int i = 0; i < 90; i++) { app.rig.Update(new CameraInput { move = Vector3.forward, look = new Vector2(2, 0) }, 1 / 60f, false); yield return null; } bool ok = (app.rig.position - p).magnitude > 1 && c.Time == at; stoppedMoves &= ok; note = ok ? "free camera moved while stopped" : "FREE CAMERA DID NOT MOVE"; app.rig.SetMode(CameraMode.Director); c.Play(); break; }
@@ -33,6 +35,9 @@ namespace MissileCircus
                         case 3: app.SetQuality(QualityLevel.Medium); note = "medium"; break;
                         case 4: app.SetQuality(QualityLevel.High); note = "high"; break;
                         case 5: c.Reverse = true; yield return new WaitForSecondsRealtime(4); c.Reverse = false; note = "reverse 4 s"; break;
+                        case 6: app.SetStyle(step % 2 == 0 ? VisualStyle.Cinematic : VisualStyle.Cel); note = "style"; break;
+                        case 7: app.SetQuality(step % 2 == 0 ? QualityLevel.High : QualityLevel.Medium); note = "quality"; break;
+                        case 8: c.Jump(step * 37 % 170); note = "seek"; break;
                     }
                     last = Time.realtimeSinceStartupAsDouble; ms.Clear();
                 }

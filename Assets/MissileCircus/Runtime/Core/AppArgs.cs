@@ -7,7 +7,7 @@ namespace MissileCircus
     /// The --demo-* contract of MASTER_SPEC 17.4. Unknown or malformed values are errors, never silently ignored.
     public sealed class AppArgs
     {
-        public static readonly string[] Layers = { "clouds", "smoke", "glow", "forms", "crafts", "ao", "blur", "post" }; public string[] hide = Array.Empty<string>(); public string chapter, camera, style, quality, capture, capturePlan, sequence, benchmark, ui, language; public double? time; public double duration = 180, warmup = 30; public int runs = 1, fps = 60, settle = 12; public bool paused, autoExit, selfTest, soak, mute; public float[] pose; public float fov; public int warmFrames = 48, width, height, stress; public readonly List<string> errors = new();
+        public static readonly string[] Layers = { "clouds", "smoke", "glow", "forms", "crafts", "ao", "blur", "post" }; public string[] hide = Array.Empty<string>(); public string chapter, camera, style, quality, capture, capturePlan, sequence, benchmark, ui, language, soakOnly; public double soakEvery = 30; public double? time; public double duration = 180, warmup = 30; public int runs = 1, fps = 60, settle = 12; public bool paused, autoExit, selfTest, soak, mute; public float[] pose; public float fov; public int warmFrames = 48, width, height, stress; public readonly List<string> errors = new();
         public bool hosted; public bool Automated => hosted || soak || capture != null || capturePlan != null || sequence != null || benchmark != null || selfTest;
 
         public static AppArgs Parse(string[] a)
@@ -42,6 +42,8 @@ namespace MissileCircus
                     case "--demo-auto-exit": r.autoExit = true; break;
                     case "--demo-self-test": r.selfTest = true; break;
                     case "--demo-soak": r.soak = true; break;
+                    case "--demo-soak-every": r.soakEvery = Num(.5, 600); break;
+                    case "--demo-soak-only": r.soakOnly = One(SoakRunner.Moves); break;
                     case "--demo-mute": r.mute = true; break;
                     case "--demo-warm-frames": r.warmFrames = (int)Num(1, 600); break;
                     case "--demo-size": { var s = Next().Split('x'); if (s.Length == 2 && int.TryParse(s[0], out int w) && int.TryParse(s[1], out int h) && w is >= 320 and <= 7680 && h is >= 180 and <= 4320) { r.width = w; r.height = h; } else r.errors.Add(k + ": expected WxH"); break; }

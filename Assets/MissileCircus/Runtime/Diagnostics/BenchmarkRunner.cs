@@ -23,7 +23,7 @@ namespace MissileCircus
         /// Processor time spent by every other program so far, in seconds. A measurement made next to a busy neighbour has to say so.
         static double Others() { try { if (!GetSystemTimes(out long i, out long k, out long u)) return double.NaN; using var p = System.Diagnostics.Process.GetCurrentProcess(); return (k + u - i) / 1e7 - p.TotalProcessorTime.TotalSeconds; } catch (Exception) { return double.NaN; } }
 
-        /// A size other than zero is drawn off the screen (see CaptureService.DrawOffscreen). Returns through done: null on success, else the reason.
+        /// A size other than zero is drawn off the screen (see CaptureService.DrawOffscreen). FrameTimingManager then returns 0.02 to 0.1 ms for frames that take 9 to 38 ms, so CPU and GPU times are reported as missing. Returns through done: null on success, else the reason.
         public IEnumerator Run(string path, double warmup, double duration, int runs, double start, bool fixedTime, Vector2Int size, Action<string> done)
         {
             if (size.x > 0 && app.capture.DrawOffscreen(size.x, size.y) is string refused) { done?.Invoke(refused); yield break; }
@@ -34,7 +34,7 @@ namespace MissileCircus
                 app.clock.Jump(start); var total = new Acc { name = "run " + (r + 1) }; var ch = new List<Acc>(); foreach (var c in Score.Chapters) ch.Add(new Acc { name = c.id }); yield return null; yield return null; double last = Time.realtimeSinceStartupAsDouble, begin = last, others = Others();
                 while (last - begin < duration)
                 {
-                    yield return null; double now = Time.realtimeSinceStartupAsDouble; float ms = (float)((now - last) * 1000); last = now; var a = ch[Score.ChapterAt((float)app.clock.Time)]; float cpu = 0, gpu = 0; if (FrameTimingManager.GetLatestTimings(1, ft) > 0) { cpu = (float)FrameMeter.Cpu(ft[0]); gpu = (float)ft[0].gpuFrameTime; } int p = app.world.smoke.DrawnPuffs, l = app.world.smoke.LiveEstimate, m = app.world.crafts.MissilesDrawn;
+                    yield return null; double now = Time.realtimeSinceStartupAsDouble; float ms = (float)((now - last) * 1000); last = now; var a = ch[Score.ChapterAt((float)app.clock.Time)]; float cpu = 0, gpu = 0; if (size.x == 0 && FrameTimingManager.GetLatestTimings(1, ft) > 0) { cpu = (float)FrameMeter.Cpu(ft[0]); gpu = (float)ft[0].gpuFrameTime; } int p = app.world.smoke.DrawnPuffs, l = app.world.smoke.LiveEstimate, m = app.world.crafts.MissilesDrawn;
                     foreach (var q in new[] { total, a }) { q.ms.Add(ms); if (FrameMeter.Valid(cpu)) q.cpu.Add(cpu); if (FrameMeter.Valid(gpu)) q.gpu.Add(gpu); else if (gpu > 0) q.dropped++; q.puffs += p; q.missiles += m; q.maxPuffs = Math.Max(q.maxPuffs, p); q.maxLive = Math.Max(q.maxLive, l); q.n++; } Status = $"run {r + 1}/{runs}  {now - begin:F0}/{duration:F0} s";
                 }
                 all.Add((total, ch, Profiler.GetTotalAllocatedMemoryLong(), (Others() - others) / (last - begin)));
