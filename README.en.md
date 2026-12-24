@@ -110,11 +110,18 @@ Version 1.0.0. The SHA256 of the ZIP is `4d2d3a6ff3257ed19caaf4bbf9f21f6e7c1d3fc
 
 | Quality | Resolution | Style | API | Avg fps | p95 ms | 1% low fps | GPU ms | Other load |
 |---|---|---|---|---:|---:|---:|---:|---:|
-| High | 1920×1080 | Cinematic | D3D12 | 111.2 | 12.76 | 52.9 | 7.53 | 4.0 |
+| High | 1920×1080 | Cinematic | D3D12 | 117.0 | 12.16 | 58.3 | 7.31 | 4.0 |
+| Medium | 1920×1080 | Cinematic | D3D12 | 119.2 | 11.30 | 59.0 | 5.95 | 4.3 |
+| Low | 1920×1080 | Cinematic | D3D12 | 127.8 | 10.66 | 64.8 | 5.26 | 3.9 |
+| Ultra | 1920×1080 | Cinematic | D3D12 | 91.2 | 17.57 | 36.1 | 9.71 | 4.1 |
+| High | 2560×1440 | Cinematic | D3D12 | 73.6 | 21.17 | 33.1 | N/A | 3.2 |
+| High | 3840×2160 | Cinematic | D3D12 | 36.6 | 42.52 | 16.4 | N/A | 3.3 |
+| High | 1920×1080 | Cel | D3D12 | 109.3 | 13.11 | 51.3 | 7.13 | 4.6 |
+| High | 1920×1080 | Cinematic | D3D11 | 124.1 | 11.01 | 53.8 | 6.67 | 2.9 |
 
-GeForce RTX 2060, Core i7-9750H, Windows 11. The whole 180 s film at normal speed; rows with several runs show the median. "Other load" is the largest number of processor cores that other programs used during a run. Rows with a high value are slower than they would be on an idle PC.
+GeForce RTX 2060, Core i7-9750H, Windows 11. The whole 180 s film at normal speed; rows with several runs show the median. Where a disturbed run was repeated, the one with the least other load is listed. "Other load" is the largest number of processor cores that other programs used during a run. Rows with a high value are slower than they would be on an idle PC.
 
-Not measured yet (N/A): Medium quality, Low quality, Ultra quality, 2560×1440, 3840×2160, Cel, Direct3D 11.
+The display of this PC is 1920×1080, so 2560×1440 and 3840×2160 were drawn at full size without being shown (commit `b336915`). GPU and CPU times are not available with this method. The same method gives 111.1 fps at 1920×1080, close to the result on the screen.
 <!-- /n -->
 
 The method and all conditions are in [section 15 of Techniques](Docs/TECHNIQUES.en.md#15-performance).

@@ -15,23 +15,25 @@
 | 6 音楽と効果音 | Done | 起動時に合成。ピーク、クリップ、同期はテストと計測で確認 |
 | 7 FILM / EXPLORE / STUDIO | Done | [FILM](Images/70_ui_film.jpg)、[EXPLORE](Images/71_ui_explore.jpg)、[STUDIO](Images/72_ui_studio.jpg) |
 | 8 設定、写真、日英、入力 | Done | [写真モード](Images/74_ui_photo.jpg)。Player内の自己テスト50項目 |
-| 9 最適化、長時間、比較 | Partial | [TECHNIQUES](TECHNIQUES.md) の実測、[COMPARISON_WEB](COMPARISON_WEB.md) |
+| 9 最適化、長時間、比較 | Done | [TECHNIQUES](TECHNIQUES.md#15-性能) の実測、[30分の記録](../Reports/soak/2026-12-24_8c4ec3d.json)、[COMPARISON_WEB](COMPARISON_WEB.md) |
 | 10 配布と公開 | Done | [Release v1.0.0](https://github.com/kumi0708/unity-missile-circus/releases/tag/v1.0.0)。公開されたZIPをダウンロードし、SHA256の一致を確認 |
 
 ## 検証の結果
 
-コミット `8c4ec3d` のビルドで確認した結果です。
+公開した版(コミット `8c4ec3d`)のビルドで確認した結果です。
 
 | 確認 | 結果 |
 |---|---|
 | EditModeテスト | 85件すべて合格 |
-| PlayModeテスト | 9件すべて合格 |
+| PlayModeテスト | 9件すべて合格。計測の大きさを調べるテストを加えた `main` では10件すべて合格 |
 | 実機の自己テスト(Release) | 50項目すべて合格 |
 | 全編の書き出し | 10,800コマ、180秒、1080p60、音声つき。カットの直後のコマも画像で確認 |
 | 画面サイズ | 1280×720、1920×1080、2560×1440、3840×2160、3440×1440で、重なりとはみ出しがないことを画像で確認 |
 | 8K写真 | GeForce RTX 2060 6GBで保存できることを確認 |
 | 新しくcloneした環境 | READMEの手順だけで、セットアップ(約8分)とビルド(約14分)が完了。77秒の画面も同じ |
 | 公開されたリポジトリ | 全ファイルが手元と一致。文書の相対リンクと画像に欠けなし |
+| 30分の連続動作 | 1,800秒で10周。エラー0、同じ場面のフレーム時間は最後までほぼ同じ。停止中のカメラ操作も合格。Unityが使うメモリは607 MBから618 MBへ増えた(下の「未達と既知の制約」) |
+| 性能 | 4つの画質、3つの解像度、2つの画風、Direct3D 12と11を計測([表](TECHNIQUES.md#15-性能)) |
 | 毎フレームのメモリ確保 | Developmentビルドで536バイト(計測の記録処理を含む) |
 
 品質の自己評価と改善の記録は [QUALITY_REVIEW](QUALITY_REVIEW.md) にあります。
@@ -58,8 +60,9 @@
 | 音の聴感 | Partial | 振幅、クリップ、同期、章ごとの音量は計測済み。AIは音を聴けないため、音楽としての評価は未確認 |
 | ほかのGPU | Not started | 確認したのはGeForce RTX 2060 6GBの1台だけ |
 | 実物のゲームパッド | Partial | 仮想の機器を使った自己テストは合格。実物では未確認 |
-| 性能の計測 | Partial | 画質「高」の1080pは計測済み。ほかの画質と解像度は計測中 |
-| 30分の連続動作 | Not started | `--demo-soak` で確認する予定 |
+| メモリのゆるやかな増加 | Partial | 30分の連続動作で、1周(3分)あたり約1 MB増えた。操作や画面を1種類ずつにして12–15分測り直すと、増えない回と、1–6 MB増える回があった。特定の操作との対応は見つからず、原因は分かっていない |
+| 静かなPCでの計測 | Partial | 計測中も、別のプログラムがCPUを約3–5コア使っていた。表の値は、空いているPCより遅めに出ている |
+| 公開後の変更 | Partial | 計測用の機能(画面より大きい解像度、連続動作の条件指定)は `main` にだけあり、v1.0.0の配布物には含まれない |
 | VRAM使用量 | N/A | Releaseビルドでは、Unityの公開APIから取得できない |
 | IL2CPP | Not started | 部品が入っていないためMonoでビルド |
 | Unreal Engine 5との比較 | N/A | 計測していない |

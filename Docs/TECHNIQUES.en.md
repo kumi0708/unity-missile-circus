@@ -384,11 +384,18 @@ Nothing else was needed for recording, because every state is computed from the 
 
 | Quality | Resolution | Style | API | Runs | Avg fps | Avg ms | p95 ms | p99 ms | 1% low fps | GPU ms | CPU ms | Other load |
 |---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| High | 1920×1080 | Cinematic | D3D12 | 2 | 111.2 | 9.02 | 12.76 | 16.25 | 52.9 | 7.53 | 3.68 | 4.0 |
+| High | 1920×1080 | Cinematic | D3D12 | 3 | 117.0 | 8.54 | 12.16 | 14.76 | 58.3 | 7.31 | 3.35 | 4.0 |
+| Medium | 1920×1080 | Cinematic | D3D12 | 1 | 119.2 | 8.39 | 11.30 | 13.70 | 59.0 | 5.95 | 5.04 | 4.3 |
+| Low | 1920×1080 | Cinematic | D3D12 | 1 | 127.8 | 7.83 | 10.66 | 12.47 | 64.8 | 5.26 | 5.10 | 3.9 |
+| Ultra | 1920×1080 | Cinematic | D3D12 | 1 | 91.2 | 10.97 | 17.57 | 24.89 | 36.1 | 9.71 | 3.73 | 4.1 |
+| High | 2560×1440 | Cinematic | D3D12 | 1 | 73.6 | 13.59 | 21.17 | 26.27 | 33.1 | N/A | N/A | 3.2 |
+| High | 3840×2160 | Cinematic | D3D12 | 1 | 36.6 | 27.29 | 42.52 | 53.49 | 16.4 | N/A | N/A | 3.3 |
+| High | 1920×1080 | Cel | D3D12 | 1 | 109.3 | 9.15 | 13.11 | 16.71 | 51.3 | 7.13 | 4.46 | 4.6 |
+| High | 1920×1080 | Cinematic | D3D11 | 1 | 124.1 | 8.06 | 11.01 | 14.54 | 53.8 | 6.67 | 2.26 | 2.9 |
 
-GeForce RTX 2060, Core i7-9750H, Windows 11. The whole 180 s film at normal speed; rows with several runs show the median. "Other load" is the largest number of processor cores that other programs used during a run. Rows with a high value are slower than they would be on an idle PC.
+GeForce RTX 2060, Core i7-9750H, Windows 11. The whole 180 s film at normal speed; rows with several runs show the median. Where a disturbed run was repeated, the one with the least other load is listed. "Other load" is the largest number of processor cores that other programs used during a run. Rows with a high value are slower than they would be on an idle PC.
 
-Not measured yet (N/A): Medium quality, Low quality, Ultra quality, 2560×1440, 3840×2160, Cel, Direct3D 11.
+The display of this PC is 1920×1080, so 2560×1440 and 3840×2160 were drawn at full size without being shown (commit `b336915`). GPU and CPU times are not available with this method. The same method gives 111.1 fps at 1920×1080, close to the result on the screen.
 <!-- /n -->
 
 **Method** — [BenchmarkRunner](../Assets/MissileCircus/Runtime/Diagnostics/BenchmarkRunner.cs)
@@ -398,6 +405,7 @@ Not measured yet (N/A): Medium quality, Low quality, Ultra quality, 2560×1440, 
 - CPU and GPU times come from Unity's `FrameTimingManager`. Now and then it returns a broken value of more than a billion milliseconds; such samples are dropped and counted.
 - The report records how many processor cores other programs used during the run ("Other load" in the table). Runs with a high value are slower than they would be on an idle PC.
 - The 1% low is the average of the slowest 1% of frames, expressed as a frame rate.
+- Windows keeps a window within the desktop. The first run that asked for 4K had really been drawn at 1920×1080. The script now rejects a report whose size differs from the one requested, and sizes larger than the display are drawn without being shown, with `--demo-size`.
 
 **Where the time goes**
 
@@ -415,6 +423,12 @@ Smoke takes about 4 ms of this scene. The 3.3 ms that remain with nothing to dra
 
 These were short runs while other programs used 3 to 8 processor cores, so treat them as a guide. The run without clouds and smoke only was disturbed and is not listed.
 
+**Thirty minutes without a break**
+
+`--demo-soak` loops the film for 30 minutes while it switches style and quality, seeks, plays backwards and moves the camera with the film stopped. There were no errors, and the frame times of the same scenes stayed nearly the same to the end ([report](../Reports/soak/2026-12-24_8c4ec3d.json)).
+
+Memory rose from 607 MB to 618 MB. Repeating the test for 12 to 15 minutes with one kind of move or one screen at a time showed no growth in some runs and 1 to 6 MB in others. Drawing a stopped scene for 44,000 frames showed no growth, so it is not a leak in every frame. No particular move matched the growth, and the cause has not been found.
+
 **What helped**
 
 - Clouds cross empty space in long strides.
@@ -431,3 +445,4 @@ These were short runs while other programs used 3 to 8 processor cores, so treat
 - The altitude of the sky is exaggerated for the film. It is not a physically accurate atmosphere.
 - Cloud occlusion and reflections are approximations.
 - Measurements were taken on one PC. Other GPUs have not been tested.
+- A GeForce RTX 2060 does not reach an average of 60 fps at 4K with High quality.

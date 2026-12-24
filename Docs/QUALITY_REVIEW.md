@@ -22,7 +22,7 @@
 | 自由視点 | 4 | [4方向からの雲](Images/61_clouds.jpg)、[EXPLORE](Images/71_ui_explore.jpg) | 濃い雲の中では何も見えなくなる |
 | UI/UX | 4 | [FILM](Images/70_ui_film.jpg)、[STUDIO](Images/72_ui_studio.jpg)、[画面サイズ別](Images/review/ui_sizes.jpg) | 初めて使う人による操作テストをしていない |
 | 音響 | 3 | 振幅、クリップ、無音、映像との時間差、章ごとの音量を計測 | **AIは音を聴けないため、音楽としての良さを確かめていない**。計測した項目はすべて合格 |
-| パフォーマンス | 4 | [章ごとのフレーム時間](Images/80_performance.svg)、[計測表](TECHNIQUES.md#15-性能) | 画質「高」の1080pで平均は60 fpsを大きく超えるが、1% lowは60 fpsを下回る |
+| パフォーマンス | 4 | [章ごとのフレーム時間](Images/80_performance.svg)、[計測表](TECHNIQUES.md#15-性能) | 画質「高」の平均は、1080pと1440pで60 fpsを超えるが、4Kでは届かない。1% lowは1080pでも60 fpsをわずかに下回る |
 | 製品完成度 | 4 | 実機の自己テスト50項目、配布ZIPの展開と起動の確認 | 確認したPCは1台だけ |
 
 全項目4以上という目標に対し、音響は未達です。

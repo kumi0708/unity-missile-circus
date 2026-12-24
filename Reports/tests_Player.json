@@ -1,10 +1,10 @@
 {
   "checks": [
-    { "name": "an early start waits for the music", "ok": true, "note": "4.2 s" },
-    { "name": "fps overlay shows a measurement", "ok": true, "note": "107.6 FPS | 9.3 ms" },
+    { "name": "an early start waits for the music", "ok": true, "note": "4.4 s" },
+    { "name": "fps overlay shows a measurement", "ok": true, "note": "196.5 FPS | 5.1 ms" },
     { "name": "build line names the engine", "ok": true, "note": "Unity 6000.6.9f1 · HDRP 17.6.0 · Direct3D 12 / v1.0.0 Release · High · 1280×720" },
-    { "name": "build commit recorded", "ok": true, "note": "8c4ec3dac305" },
-    { "name": "fps keeps updating while paused", "ok": true, "note": "85.7 FPS | 11.7 ms" },
+    { "name": "build commit recorded", "ok": true, "note": "b33691589f3d" },
+    { "name": "fps keeps updating while paused", "ok": true, "note": "187.9 FPS | 5.3 ms" },
     { "name": "space starts", "ok": true, "note": "" },
     { "name": "space stops", "ok": true, "note": "" },
     { "name": "ten frames forward and back", "ok": true, "note": "0.1667" },
@@ -12,10 +12,10 @@
     { "name": "speed keys", "ok": true, "note": "" },
     { "name": "reverse runs backwards", "ok": true, "note": "" },
     { "name": "stops at the end", "ok": true, "note": "" },
-    { "name": "loop returns to the start", "ok": true, "note": "0.40" },
+    { "name": "loop returns to the start", "ok": true, "note": "0.41" },
     { "name": "free starts where the film was", "ok": true, "note": "" },
-    { "name": "WASD moves while the show is stopped", "ok": true, "note": "3.9 m" },
-    { "name": "drag turns the view", "ok": true, "note": "24.9 deg" },
+    { "name": "WASD moves while the show is stopped", "ok": true, "note": "3.8 m" },
+    { "name": "drag turns the view", "ok": true, "note": "21.7 deg" },
     { "name": "camera Director", "ok": true, "note": "Director" },
     { "name": "camera Free", "ok": true, "note": "Free" },
     { "name": "camera Follow", "ok": true, "note": "Follow" },
@@ -38,7 +38,7 @@
     { "name": "quality Medium", "ok": true, "note": "10 trails, clouds (576, 324)" },
     { "name": "quality High", "ok": true, "note": "24 trails, clouds (768, 432)" },
     { "name": "quality Ultra", "ok": true, "note": "48 trails, clouds (1024, 576)" },
-    { "name": "photo writes an image and its data", "ok": true, "note": "1260 KB" },
+    { "name": "photo writes an image and its data", "ok": true, "note": "1254 KB" },
     { "name": "Esc leaves the photo mode", "ok": true, "note": "" },
     { "name": "photo refuses foreign folders", "ok": true, "note": "path not allowed" },
     { "name": "left stick flies", "ok": true, "note": "" },
@@ -46,10 +46,10 @@
     { "name": "Y returns to the film", "ok": true, "note": "" },
     { "name": "unplugging the gamepad is harmless", "ok": true, "note": "" },
     { "name": "same time, same show, in any order", "ok": true, "note": "" },
-    { "name": "music synthesised", "ok": true, "note": "11.7 s, 3535 notes" },
-    { "name": "sound follows the picture within 50 ms", "ok": true, "note": "10.8 ms" },
-    { "name": "sound is audible and does not clip", "ok": true, "note": "0.20" },
+    { "name": "music synthesised", "ok": true, "note": "9.7 s, 3535 notes" },
+    { "name": "sound follows the picture within 50 ms", "ok": true, "note": "14.4 ms" },
+    { "name": "sound is audible and does not clip", "ok": true, "note": "0.21" },
     { "name": "no errors in the log", "ok": true, "note": "0" }
   ],
-  "total": 50, "failed": 0, "commit": "8c4ec3dac305"
+  "total": 50, "failed": 0, "commit": "b33691589f3d"
 }
