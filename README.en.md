@@ -212,4 +212,6 @@ The atmosphere follows Sébastien Hillaire's "A Scalable and Production Ready Sk
 
 ## Terms of use
 
-No licence has been set for this repository yet. If you would like to reuse something, please open an issue.
+[MIT License](LICENSE). Copyright (c) 2026 shiraiAtu
+
+You may use, change and redistribute it, commercially too, as long as you keep the copyright notice and the licence text. This covers the code, documents and pictures in this repository, the exported film and the synthesised music. Unity itself, its packages and the Unity runtime files inside the ZIP are not covered; their own terms apply.

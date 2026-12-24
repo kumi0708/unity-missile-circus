@@ -28,6 +28,7 @@ SHA256(ZIP): `4d2d3a6ff3257ed19caaf4bbf9f21f6e7c1d3fc68ed6aeff11069720c7e6178e`
 - 署名のない実行ファイルのため、Windowsが確認画面を出すことがあります。上のSHA256と照合してください。
 - 点滅する光や速いカメラの動きがあります。設定の「低刺激モード」で弱められます。
 - 確認したPCは上の1台だけです。
+- [MITライセンス](https://github.com/kumi0708/unity-missile-circus/blob/main/LICENSE)です。ZIPに含まれるUnityの実行ファイルには、Unityの利用条件が適用されます。
 
 ---
 
@@ -59,3 +60,4 @@ The first public release of a 180-second aerial megademo that you can stop, ente
 - The program is not signed, so Windows may ask before it starts. Compare the file with the SHA256 above.
 - There are flashing lights and fast camera moves. "Calm mode" in the settings softens them.
 - Only the one PC above has been tested.
+- Released under the [MIT License](https://github.com/kumi0708/unity-missile-circus/blob/main/LICENSE). Unity's own terms apply to the Unity runtime files in the ZIP.

@@ -10,6 +10,7 @@ try {
     Get-ChildItem $src | Where-Object { $_.Name -notmatch 'DoNotShip|BackUpThisFolder|\.pdb$|\.log$|\.json$' -or $_.Name -eq 'BuildInfo.json' } | Copy-Item -Destination $dst -Recurse
     Get-ChildItem $dst -Recurse -File -Include *.log, *.pdb, *.png | Remove-Item
     foreach ($f in 'README.md', 'README.en.md') { $text = Join-Path $root "Scripts\package\$f"; if (Test-Path $text) { Copy-Item $text $dst } }
+    Copy-Item (Join-Path $root 'LICENSE') (Join-Path $dst 'LICENSE.txt')
     $zip = Join-Path $OutputDir "$name.zip"; if (Test-Path $zip) { Remove-Item $zip }
     Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::CreateFromDirectory($stage, $zip, [IO.Compression.CompressionLevel]::Optimal, $false)
     $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant(); [IO.File]::WriteAllText("$zip.sha256", "$hash  $name.zip`n")
