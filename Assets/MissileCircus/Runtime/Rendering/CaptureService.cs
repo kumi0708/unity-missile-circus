@@ -18,6 +18,15 @@ namespace MissileCircus
         /// A batch mode editor has no game view: it never reaches the end of a frame and draws no camera by itself (see CircusApp.LateUpdate).
         public static object EndOfFrame() => Application.isBatchMode ? null : new WaitForEndOfFrame();
 
+        RenderTexture offscreen;
+        /// Draws at a size the display cannot show, into a texture instead of the window. Windows keeps a window within the desktop, so this is the only honest way to measure 4K on a smaller panel.
+        public string DrawOffscreen(int width, int height)
+        {
+            if (Busy || Recording || offscreen) return "busy"; int max = SystemInfo.maxTextureSize; if (width < 16 || height < 16 || width > max || height > max) return "size"; var rt = new RenderTexture(width, height, 0, GraphicsFormat.R8G8B8A8_SRGB) { name = "MC Offscreen", hideFlags = HideFlags.HideAndDontSave }; if (!rt.Create()) { UnityEngine.Object.Destroy(rt); return "render texture"; }
+            offscreen = rt; app.world.camera.targetTexture = rt; Override = new Vector2Int(width, height); app.world.Cut(); return null;
+        }
+        public void DrawOnScreen() { if (!offscreen) return; app.world.camera.targetTexture = null; offscreen.Release(); UnityEngine.Object.Destroy(offscreen); offscreen = null; Override = default; app.world.Cut(); }
+
         /// done(error, path): error is null on success.
         public IEnumerator Take(string path, int width, int height, bool ui, int warm, Action<string, string> done, bool writeJson = true)
         {

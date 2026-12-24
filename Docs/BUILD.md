@@ -52,7 +52,7 @@ EditMode、PlayMode、Player内の自己テストを順に実行します。実�
 | `film.ps1` | 全編をMP4に書き出し。`-Width`、`-Height`、`-Fps`、`-Style` を指定できます |
 | `docs-images.ps1` | 撮影した画像から、文書用の画像を組み立て |
 | `bench-web.mjs` | 比較用に、元のWeb版を同じPCで計測(Node.js) |
-| `benchmark.ps1` | ウォームアップ後、同じ条件で繰り返し計測 |
+| `benchmark.ps1` | ウォームアップ後、同じ条件で繰り返し計測。画面より大きい解像度は `-Offscreen` を付け、画面に出さずに描いて計測 |
 | `package.ps1` | ZIPとSHA256を作り、展開した複製を起動して描画まで確認 |
 | `dev.sh` | 開発用。常駐させたバッチEditorへ再読込、撮影、ビルドを依頼します(Git Bash) |
 
@@ -72,7 +72,7 @@ EditMode、PlayMode、Player内の自己テストを順に実行します。実�
 | `--demo-ui` | film / explore / studio / hidden |
 | `--demo-language` | ja / en |
 | `--demo-paused`、`--demo-mute`、`--demo-auto-exit` | なし |
-| `--demo-capture`、`--demo-size`、`--demo-warm-frames` | 保存先、`幅x高さ`、描画を落ち着かせるフレーム数 |
+| `--demo-capture`、`--demo-size`、`--demo-warm-frames` | 保存先、`幅x高さ`(計測でも使えます。画面に出さずにその大きさで描きます)、描画を落ち着かせるフレーム数 |
 | `--demo-capture-plan` | 撮影計画のJSON |
 | `--demo-benchmark`、`--demo-duration`、`--demo-warmup`、`--demo-runs` | 保存先、秒、秒、回数 |
 | `--demo-sequence`、`--demo-fps` | 全コマの保存先フォルダ、1秒あたりのコマ数。`--demo-time` と `--demo-duration` で範囲を指定 |

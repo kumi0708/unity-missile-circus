@@ -51,6 +51,12 @@ namespace MissileCircus.Tests
             app.rig.SetMode(CameraMode.Director, true); app.clock.Pause(); int cuts = 0; foreach (var shot in app.world.shots.shots) { if (shot.t0 < 1) continue; app.clock.Jump(shot.t0 - .02); yield return Frames(3); int before = app.world.Resets, index = app.world.shotIndex; app.clock.Seek(shot.t0 + .01); yield return Frames(3); Assert.AreEqual(index + 1, app.world.shotIndex, shot.name); Assert.AreEqual(before + 1, app.world.Resets, shot.name); cuts++; } Assert.AreEqual(38, cuts);
         }
         [UnityTest] public IEnumerator RefusesToWriteOutsideKnownFolders() { string err = null; LogAssert.ignoreFailingMessages = true; yield return app.capture.Take("C:/Windows/no.png", 640, 360, false, 2, (e, _) => err = e); Assert.IsNotNull(err); LogAssert.ignoreFailingMessages = false; }
+        /// Found in the reports: a 4K run had been drawn at 1920x1080, because Windows keeps a window within the desktop.
+        [UnityTest] public IEnumerator BenchmarkDrawsAtTheSizeAskedFor()
+        {
+            string f = Path.GetFullPath("Library/playmode_benchmark.json"), err = "none"; if (File.Exists(f)) File.Delete(f); yield return app.benchmark.Run(f, .2, .6, 1, 30, false, new Vector2Int(2560, 1440), e => err = e); Assert.IsNull(err); var s = File.ReadAllText(f); StringAssert.Contains("\"resolution\": \"2560x1440\", \"offscreen\": true", s); StringAssert.Contains("\"cloud_resolution\": \"1536x864\"", s); Assert.IsNull(app.world.camera.targetTexture); yield return Frames(2);
+            yield return app.benchmark.Run(f, .1, .3, 1, 30, false, default, e => err = e); Assert.IsNull(err); StringAssert.Contains($"\"resolution\": \"{Screen.width}x{Screen.height}\", \"offscreen\": false", File.ReadAllText(f));
+        }
         [UnityTest] public IEnumerator PanelsOpenAndCloseInBothLanguages() { foreach (bool ja in new[] { true, false }) { app.SetLanguage(ja); foreach (var id in new[] { "settings", "about", "help" }) { app.ui.Open(id); yield return Frames(3); Assert.AreEqual(id, app.ui.Overlay); app.ui.Close(); yield return null; Assert.IsNull(app.ui.Overlay); } } Assert.AreEqual(0, app.ErrorCount); }
         [UnityTest] public IEnumerator OverlayKeepsMeasuringWhileStopped() { app.clock.Pause(); int v = app.meter.Version; double t = Time.realtimeSinceStartupAsDouble; while (Time.realtimeSinceStartupAsDouble - t < 1.6) yield return null; Assert.Greater(app.meter.Version, v); Assert.Greater(app.meter.Fps, 0); }
     }

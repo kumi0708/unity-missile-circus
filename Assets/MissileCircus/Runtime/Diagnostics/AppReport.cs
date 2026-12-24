@@ -17,8 +17,8 @@ namespace MissileCircus
         public AppReport(CircusApp a) { app = a; if (a.assets.buildInfo) try { JsonUtility.FromJsonOverwrite(a.assets.buildInfo.text, build); } catch { } if (Application.isEditor) build.configuration = "Editor"; else build.configuration = Debug.isDebugBuild ? "Development" : "Release"; }
         static string F(double v, string f = "F1") => double.IsNaN(v) || v < 0 ? NA : v.ToString(f, CultureInfo.InvariantCulture); static string N(long v) => v < 0 ? NA : v.ToString("N0", CultureInfo.InvariantCulture);
         public static string Api => SystemInfo.graphicsDeviceType switch { UnityEngine.Rendering.GraphicsDeviceType.Direct3D12 => "Direct3D 12", UnityEngine.Rendering.GraphicsDeviceType.Direct3D11 => "Direct3D 11", var x => x.ToString() };
-        /// What is being drawn: the window, or the size asked for while a still or a film is recorded.
-        Vector2Int Size { get { var o = app.capture.Override; return o.x > 0 ? o : new(Screen.width, Screen.height); } }
+        /// What is being drawn: the window, or the size asked for while a still or a film is recorded or a benchmark draws off the screen.
+        public Vector2Int Size { get { var o = app.capture.Override; return o.x > 0 ? o : new(Screen.width, Screen.height); } }
         public string ShortLine1 => $"Unity {build.unityVersion} · HDRP {build.hdrpVersion} · {Api}"; public string ShortLine2 => $"v{build.version} {build.configuration} · {app.quality.en} · {Size.x}×{Size.y}";
 
         public List<(string, string)> Build() { bool j = L.Ja; return new() { (j ? "アプリ" : "Application", "MISSILE CIRCUS — BEYOND THE SKY"), (j ? "バージョン" : "Version", build.version), (j ? "ビルド日時" : "Built", build.buildTimeUtc), (j ? "Git コミット" : "Git commit", build.commit), (j ? "ビルド種別" : "Configuration", build.configuration), (j ? "対象" : "Target", build.platform), ("Unity", build.unityVersion), ("HDRP", build.hdrpVersion), ("Unity CLI", build.unityCliVersion), ("Scripting backend", build.scriptingBackend), ("Graphics APIs", build.graphicsApis), (j ? "色空間" : "Colour space", build.colorSpace) }; }
